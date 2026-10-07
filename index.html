@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -245,7 +245,7 @@ td.tbd, th.tbd { text-align: center; }
 }
 
 /* ---------- language toggle ---------- */
-.langbar{position:fixed;top:14px;right:16px;z-index:99;display:flex;gap:0;
+.langbar{position:fixed;top:14px;right:16px;z-index:9999;display:flex;gap:0;
   background:var(--cp-panel-strong);border:1px solid var(--cp-border);
   border-radius:999px;padding:3px;box-shadow:var(--cp-shadow);backdrop-filter:blur(8px)}
 .langbar button{appearance:none;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;
@@ -268,25 +268,26 @@ body[data-lang="en"] .lang-ko{display:none}
   <div class="brand">Microsoft Foundry</div>
   <div class="brand-sub">Managed Compute<br>전환 가이드 <span class="tag draft">Draft</span></div>
   <nav class="toc">
-    <a class="lvl1" href="#partA">Part A · 벤치마크 <span class="tag wip">WIP</span></a>
-    <a class="lvl2" href="#a1">A1. 테스트 설계</a>
-    <a class="lvl2" href="#a2">A2. 처리량과 지연</a>
-    <a class="lvl2" href="#a3">A3. 비용 효율</a>
-    <a class="lvl2" href="#a4">A4. 워크로드별 권장 구성</a>
-    <a class="lvl1" href="#partB">Part B · 개념</a>
-    <a class="lvl2" href="#b1">B1. 배포 타입 3가지</a>
-    <a class="lvl2" href="#b2">B2. 배포 4-선택</a>
-    <a class="lvl2" href="#b3">B3. 책임 분계</a>
-    <a class="lvl2" href="#b4">B4. IaaS VM 대응표</a>
-    <a class="lvl2" href="#b5">B5. 쿼터와 용량 확보</a>
-    <a class="lvl1" href="#partC">Part C · 전환 실습</a>
-    <a class="lvl2" href="#c1">C1. 배포 5단계</a>
-    <a class="lvl2" href="#c2">C2. 커스텀 모델 <span class="tag roadmap">Soon</span></a>
-    <a class="lvl2" href="#c3">C3. 코드 전환</a>
-    <a class="lvl2" href="#c4">C4. 네트워크 · 인증 · 권한 <span class="tag wip">WIP</span></a>
-    <a class="lvl2" href="#c5">C5. 모니터링</a>
-    <a class="lvl2" href="#c6">C6. 스케일아웃과 캐시</a>
-    <a class="lvl2" href="#c7">C7. 전환 체크리스트</a>
+    <a class="lvl1" href="#partA">Part A · 개념</a>
+    <a class="lvl2" href="#a1">A1. 배포 타입 3가지</a>
+    <a class="lvl2" href="#a2">A2. 배포 4-선택</a>
+    <a class="lvl2" href="#a3">A3. 책임 분계</a>
+    <a class="lvl2" href="#a4">A4. IaaS VM 대응표</a>
+    <a class="lvl2" href="#a5">A5. 쿼터와 용량 확보</a>
+    <a class="lvl1" href="#partB">Part B · 전환 실습</a>
+    <a class="lvl2" href="#b1">B1. 배포 5단계</a>
+    <a class="lvl2" href="#b2">B2. 커스텀 모델 <span class="tag roadmap">Soon</span></a>
+    <a class="lvl2" href="#b3">B3. 코드 전환</a>
+    <a class="lvl2" href="#b4">B4. 네트워크 · 인증 · 권한 <span class="tag wip">WIP</span></a>
+    <a class="lvl2" href="#b5">B5. 모니터링</a>
+    <a class="lvl2" href="#b6">B6. 스케일아웃과 캐시</a>
+    <a class="lvl2" href="#b7">B7. 전환 체크리스트</a>
+    <a class="lvl1" href="#partC">Part C · 벤치마크 선택 기준</a>
+    <a class="lvl2" href="#c1">C1. 테스트 범위·해석 기준</a>
+    <a class="lvl2" href="#c2">C2. Sample workload 검증</a>
+    <a class="lvl2" href="#c3">C3. H100 vs MI300X</a>
+    <a class="lvl2" href="#c4">C4. Workload shape별 sizing</a>
+    <a class="lvl2" href="#c5">C5. 운영점 선택</a>
     <a class="lvl1" href="#partD">Part D · 비용과 의사결정</a>
     <a class="lvl2" href="#d1">D1. 비용 공식</a>
     <a class="lvl2" href="#d2">D2. 시나리오 비교</a>
@@ -299,169 +300,30 @@ body[data-lang="en"] .lang-ko{display:none}
 <main>
   <div class="toptag">
     <span class="eyebrow">Foundry Managed Compute</span>
-    <span class="tag draft">Draft</span>
-    <span class="tag ghost">v2.0 · 2026-08-25</span>
-    <span class="tag roadmap">Public Preview</span>
+    <span class="tag ghost">v3.0 · 2026-10-07</span>
   </div>
-  <h1>IaaS GPU VM에서 Foundry Managed Compute로</h1>
+  <h1>Managed Compute 전환 가이드</h1>
   <p class="lede">
-    직접 운영하던 GPU VM 추론 스택을 Foundry Managed Compute로 옮기기 위한 실무 가이드입니다.
-    벤치마크(A) → 개념(B) → 전환 실습(C) → 비용·의사결정(D) 순으로 읽으시면 됩니다.
+    직접 운영하던 GPU VM 추론 스택을 <span>Managed Compute</span>로 옮기기 위한 실무 가이드입니다.
+    개념(A) → 전환 실습(B) → <span>벤치마크 선택 기준(C)</span> → 비용·의사결정(D) 순으로 읽으시면 됩니다.
   </p>
 
   <div class="warn draftbar">
     <b>Draft — 작성 중</b>
-    내용이 계속 변경됩니다. <b>Part A</b>와 <b>C4</b>는 <span class="tag wip">Working on</span>,
-    <b>C2</b>는 <span class="tag roadmap">Coming soon</span> 상태입니다.
-    <b>고객에게 그대로 배포하지 마세요.</b>
+    내용이 계속 변경됩니다. <b>B4</b>는 <span class="tag wip">Working on</span>,
+    <b>B2</b>는 <span class="tag roadmap">Coming soon</span> 상태입니다.
   </div>
 
   <div class="note">
     <b>이 문서를 읽는 순서</b>
-    의사결정자 <b>A3 → B1 → B3 → D1</b> · 플랫폼 엔지니어 <b>B4 → B5 → C3 → C7</b> · 성능 검증 <b>A1 → A2 → C5 → D3</b><br>
+    의사결정자 <b>A3 → C3 → C5 → D1</b> · 플랫폼 엔지니어 <b>A4 → A5 → B3 → B7</b> · 성능 검증 <b>C1 → C2 → C4 → D3</b><br>
     가격·쿼터·로드맵은 <span class="tag ghost">2026-08 기준</span>이며 계약 전 Azure Pricing으로 재확인이 필요합니다.
   </div>
 
 <!-- ============================ PART A ============================ -->
-<h2 id="partA">Part A · 벤치마크 결과 <span class="tag wip">Working on</span></h2>
-<div class="warn">
-  <b>Placeholder — 측정 대기</b>
-  이 파트의 수치는 모두 <b>자리표시자</b>입니다. <span class="tbd">TBD</span> 셀을 채우면
-  <a href="#d2">D2 시나리오 비교</a>와 <a href="#d3">D3 $/1M 토큰</a>이 자동으로 완성됩니다.
-  <b>확정 전까지 고객에게 배포하지 마세요.</b>
-</div>
+<h2 id="partA">Part A · 개념 — Managed Compute란 무엇인가</h2>
 
-<h3 id="a1">A1. 테스트 설계</h3>
-<h4>비교군</h4>
-<table>
-  <thead><tr><th style="width:8%">ID</th><th style="width:26%">구성</th><th>세부 사양</th><th style="width:16%">시간당 단가</th></tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b></td><td>MI300X on Managed Compute</td><td>MI300X 192GB × <span class="tbd">TBD</span> / instance</td><td>$7.91 / GPU-h</td></tr>
-    <tr><td><b>MC-H</b></td><td>H100 on Managed Compute</td><td>H100 80GB × <span class="tbd">TBD</span> / instance</td><td>$7.91 / GPU-h</td></tr>
-    <tr><td><b>MC-A</b></td><td>A100 on Managed Compute</td><td>A100 80GB × <span class="tbd">TBD</span> / instance</td><td>$3.95 / GPU-h</td></tr>
-    <tr><td><b>MC-H2</b> <span class="tag ghost">선택</span></td><td>H200 on Managed Compute</td><td>H200 141GB × <span class="tbd">TBD</span> / instance</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b></td><td>IaaS VM 자체 vLLM</td><td><span class="tbd">VM SKU TBD</span> · 자체 운영</td><td><span class="tbd">TBD</span></td></tr>
-    <tr><td><b>RTX</b></td><td>RTX Pro (온프렘/견적)</td><td><span class="tbd">모델·카드 수 TBD</span></td><td><span class="tbd">CAPEX 환산 TBD</span></td></tr>
-  </tbody>
-</table>
-
-<h4>테스트 매트릭스</h4>
-<table>
-  <thead><tr><th style="width:16%">축</th><th>설정</th></tr></thead>
-  <tbody>
-    <tr><td><b>모델</b></td><td>중형(20–30B급) <span class="tbd">모델명 TBD</span> · 대형/MoE <span class="tbd">모델명 TBD</span> — MI300X 192GB 이점이 드러나는 사이즈 필수 포함</td></tr>
-    <tr><td><b>컨텍스트</b></td><td>단문 템플릿(16K급) / 장문 템플릿(128K–256K급) 양쪽</td></tr>
-    <tr><td><b>부하 패턴</b></td><td>① 짧은 프롬프트·고동시성(챗) ② 긴 프롬프트(RAG·에이전트) ③ 멀티턴 세션(캐시 히트) ④ 배치·오프라인 생성</td></tr>
-    <tr><td><b>동시성</b></td><td>1 / 8 / 32 / 64 / 128 / <span class="tbd">saturation point TBD</span></td></tr>
-    <tr><td><b>I/O 토큰비</b></td><td>실 트래픽 반영 — <span class="tbd">입력:출력 = TBD</span></td></tr>
-    <tr><td><b>하네스</b></td><td>vLLM <code>benchmark_serving</code> (동일 프롬프트셋·시드 고정)</td></tr>
-    <tr><td><b>SLO 기준</b></td><td>TTFT p95 &lt; <span class="tbd">TBD ms</span>, TBT p95 &lt; <span class="tbd">TBD ms</span></td></tr>
-    <tr><td><b>측정 조건</b></td><td>워밍업 <span class="tbd">TBD</span>분 후 <span class="tbd">TBD</span>분 정상상태 측정, 3회 반복 중앙값</td></tr>
-  </tbody>
-</table>
-<div class="note">
-  <b>결과의 신뢰도를 좌우하는 조건</b>
-  <b>SLO를 고정한 상태의 처리량</b>만 유효합니다. SLO 없이 뽑은 최대 처리량은 실서비스에서 재현되지 않으며 고객 검증 단계에서 반박당합니다.
-  비교군 전체에 동일한 프롬프트셋·토큰 분포·시드를 적용했음을 명시하세요.
-</div>
-
-<h3 id="a2">A2. 처리량과 지연 결과</h3>
-<h4>시나리오 1 — 짧은 프롬프트 / 고동시성 (챗)</h4>
-<table>
-  <thead><tr>
-    <th>구성</th><th>TTFT p50</th><th>TTFT p95</th><th>TBT p95</th><th>Output TPS</th><th>최대 동시성<br>(SLO 충족)</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-A</b> A100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b> 자체 vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>RTX</b> RTX Pro</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-  </tbody>
-</table>
-
-<h4>시나리오 2 — 긴 프롬프트 (RAG · 에이전트)</h4>
-<table>
-  <thead><tr>
-    <th>구성</th><th>TTFT p50</th><th>TTFT p95</th><th>TBT p95</th><th>Output TPS</th><th>최대 동시성<br>(SLO 충족)</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-A</b> A100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b> 자체 vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>RTX</b> RTX Pro</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-  </tbody>
-</table>
-
-<h4>시나리오 3 — 멀티턴 세션 (프리픽스 캐시 효과)</h4>
-<table>
-  <thead><tr>
-    <th>구성</th><th>캐시 히트율</th><th>TTFT 개선폭</th><th>유효 Output TPS</th><th>비고</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">—</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">—</td></tr>
-    <tr><td><b>IAAS</b> 자체 vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td>자체 라우터 어피니티 구현 여부에 좌우</td></tr>
-  </tbody>
-</table>
-<div class="note">
-  <b>메트릭 출처</b>
-  Managed Compute 구성의 값은 별도 계측 없이 Azure Monitor에서 그대로 조회할 수 있습니다
-  (<code>NormalizedTimeToFirstToken</code>, <code>NormalizedTimeBetweenTokens</code>, <code>TokensPerSecond</code>,
-  <code>ContextTokensCacheMatchRate</code>) — <a href="#c5">C5 모니터링</a>.
-</div>
-
-<div class="ph">
-  <div class="ph-t">그래프 자리 — 동시성 대비 처리량 / TTFT 곡선</div>
-  <div class="ph-d">구성별 saturation point가 드러나는 이중축 차트. 측정 완료 후 이미지 삽입 예정.</div>
-</div>
-
-<h3 id="a3">A3. 비용 효율 — $ / 1M 토큰</h3>
-<p>산출 공식은 <a href="#d3">D3</a>과 동일합니다. 아래 표가 <b>이 문서 전체의 결론</b>에 해당합니다.</p>
-<table>
-  <thead><tr>
-    <th>구성</th><th>시간당 비용</th><th>Output TPS<br>(SLO 충족)</th><th>$ / 1M output tokens</th><th>MC-H 대비</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td>기준 (1.00×)</td></tr>
-    <tr><td><b>MC-A</b> A100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b> 자체 vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>RTX</b> RTX Pro</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-  </tbody>
-</table>
-<div class="tip">
-  <b>가설 — 실측으로 검증할 것</b>
-  MI300X와 H100은 <b>시간당 단가가 $7.91로 동일</b>합니다. 따라서 MI300X가 192GB 메모리 이점으로
-  더 높은 동시성·처리량을 낸다면 <b>그 처리량 우위가 그대로 $/토큰 우위</b>가 됩니다.
-  이 가설이 성립하는 <b>구체적 조건(모델 크기 · 컨텍스트 길이 · 동시성 구간)</b>을 특정하는 것이 본 테스트의 1차 목적입니다.
-</div>
-
-<h3 id="a4">A4. 워크로드별 권장 구성</h3>
-<table>
-  <thead><tr><th style="width:30%">워크로드 조건</th><th style="width:22%">권장 구성</th><th>근거</th></tr></thead>
-  <tbody>
-    <tr><td>대형 모델 · 긴 컨텍스트 · 고동시성</td><td class="tbd">TBD</td><td class="tbd">A2/A3 결과 인용</td></tr>
-    <tr><td>중형 모델 · 짧은 프롬프트 · 저지연 우선</td><td class="tbd">TBD</td><td class="tbd">A2/A3 결과 인용</td></tr>
-    <tr><td>배치 · 오프라인 대량 생성</td><td class="tbd">TBD</td><td class="tbd">A2/A3 결과 인용</td></tr>
-    <tr><td>간헐적 · 버스티 트래픽</td><td class="tbd">TBD</td><td>GPU 상시 점유 대비 토큰 과금 유불리 판단</td></tr>
-    <tr><td>커스텀 커널 · 노드 제어 필요</td><td>IaaS 유지</td><td>Managed Compute 적합 범위 밖</td></tr>
-  </tbody>
-</table>
-
-<div class="ph">
-  <div class="ph-t">고객 실 트래픽 기준 예상 월 비용 · 절감액</div>
-  <div class="ph-d">
-    현행 프로파일(피크 동시성 · 일일 토큰 · 현 GPU 대수 및 실사용률) 확보 후 산출.
-    필요 인스턴스 수 → 월 비용 → 현행 대비 절감액 순으로 채웁니다.
-  </div>
-</div>
-
-<!-- ============================ PART B ============================ -->
-<h2 id="partB">Part B · 개념 — Managed Compute란 무엇인가</h2>
-
-<h3 id="b1">B1. 배포 타입 3가지, 엔드포인트 하나</h3>
+<h3 id="a1">A1. 배포 타입 3가지, 엔드포인트 하나</h3>
 <p>Foundry의 세 가지 배포 타입은 <b>엔드포인트·인증·SDK·프라이빗 네트워크·모니터링·청구서를 모두 공유</b>합니다. 배포 타입 선택은 아키텍처 결정이 아니라 <b>과금·용량 결정</b>입니다.</p>
 <table>
   <thead><tr><th>배포 타입</th><th>과금 단위</th><th>적합한 상황</th><th>모델 범위</th></tr></thead>
@@ -477,7 +339,7 @@ body[data-lang="en"] .lang-ko{display:none}
   자체 VM 운영과 <b>비용 구조를 직접 비교</b>할 수 있고, 트래픽이 많을수록 토큰 과금보다 유리해집니다.
 </div>
 
-<h3 id="b2">B2. 배포 4-선택 — 머신이 아니라 모델을 고릅니다</h3>
+<h3 id="a2">A2. 배포 4-선택 — 머신이 아니라 모델을 고릅니다</h3>
 <p>VM 운영에서는 GPU 토폴로지, 텐서 병렬, 런타임 플래그, 컨테이너 이미지, 헬스 프로브, 로드밸런싱을 전부 직접 정해야 합니다. Managed Compute는 <b>네 가지만</b> 고르면 나머지 서빙 스택을 Foundry가 맡습니다.</p>
 <div class="grid g4">
   <div class="card"><h4>1 · Model</h4><p>카탈로그 모델과 <b>버전</b>을 선택합니다. 버전이 명시된 레지스트리 자산입니다.</p></div>
@@ -499,7 +361,7 @@ body[data-lang="en"] .lang-ko{display:none}
   8-GPU 노드에 워크로드를 억지로 패킹하거나 유휴 GPU를 떠안을 필요가 없습니다.
 </div>
 
-<h3 id="b3">B3. 책임 분계</h3>
+<h3 id="a3">A3. 책임 분계</h3>
 <table>
   <thead><tr><th style="width:50%">Microsoft가 운영</th><th style="width:50%">고객이 결정 · 소유</th></tr></thead>
   <tbody>
@@ -525,7 +387,7 @@ body[data-lang="en"] .lang-ko{display:none}
 </table>
 <p>자체 GPU 스택 운영 시 백로그에 남는 <b>5가지 프로덕션 책임</b>(VM SKU·쿼터 확보 / Kubernetes / 런타임 이미지 / 라우팅·캐시 / 패치·메트릭·청구)이 플랫폼으로 이관됩니다.</p>
 
-<h3 id="b4">B4. IaaS GPU VM 대응표</h3>
+<h3 id="a4">A4. IaaS GPU VM 대응표</h3>
 <p>기존 VM 기반 구성을 Managed Compute 개념으로 옮길 때 참고할 대응표입니다.</p>
 <table>
   <thead><tr><th>IaaS VM 방식 (현행)</th><th>Managed Compute (전환 후)</th><th>비고</th></tr></thead>
@@ -537,10 +399,11 @@ body[data-lang="en"] .lang-ko{display:none}
     <tr><td>Ingress / API GW / 로드밸런서 / 세션 어피니티</td><td>Foundry 라우터 (prefix · session affinity)</td><td>KV 캐시 인지 라우팅 내장</td></tr>
     <tr><td>Prometheus + Grafana 자체 구축</td><td>Azure Monitor 메트릭 무설정 수집</td><td>TTFT/TBT/TPS 기본 제공</td></tr>
     <tr><td>베이스 이미지 CVE 대응 · 재배포</td><td>플랫폼이 롤아웃 (엔드포인트 무중단)</td><td>고객 재배포 불필요</td></tr>
-    <tr><td>Azure <b>VM 쿼터</b> (vCPU 기준)</td><td>Foundry <b>가속기 쿼터</b> (별도 풀)</td><td>→ <a href="#b5">B5 쿼터</a></td></tr>
+    <tr><td>Azure <b>VM 쿼터</b> (vCPU 기준)</td><td>Foundry <b>가속기 쿼터</b> (별도 풀)</td><td>→ <a href="#a5">A5 쿼터</a></td></tr>
     <tr><td>모델 가중치 직접 다운로드 · 스캔 · 검증</td><td>사전 스테이징된 검증 가중치</td><td>HF Hub 아웃바운드 의존 없음</td></tr>
   </tbody>
 </table>
+<p style="font-size:13px;margin:8px 0 0">최신 업데이트(2026-09): Managed Compute 런타임은 vLLM·SGLang 외에 <b>TensorRT-LLM · NVIDIA NIM · Text Embeddings Inference(TEI) · llama.cpp</b>까지 확장되었고, 모두 Microsoft가 서명·스캔하며 <b>라이브 배포의 CVE 패치를 무중단으로 롤아웃</b>합니다(<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#model-runtimes" target="_blank" rel="noopener">공식 문서</a>).</p>
 <div class="warn">
   <b>주의 — 1:1 대응이 아닙니다</b>
   <code>Standard_ND96isr_H100_v5</code> 1대 ≈ H100 8개이지만, Managed Compute는 <b>모델이 실제로 필요한 GPU 수만큼</b> 배정합니다.
@@ -548,7 +411,7 @@ body[data-lang="en"] .lang-ko{display:none}
   <b>전환 효과의 상당 부분이 여기서 발생</b>하므로 현행 GPU 사용률(utilization)을 먼저 측정하세요.
 </div>
 
-<h3 id="b5">B5. 쿼터와 용량 확보</h3>
+<h3 id="a5">A5. 쿼터와 용량 확보</h3>
 <p>Managed Compute 쿼터는 <b>Azure VM 쿼터와 완전히 분리된 별도 풀</b>이며, 가속기 계열(A100 / H100 / MI300X) 단위로 추적됩니다.</p>
 <div class="grid g3">
   <div class="card"><h4>기본 할당</h4><p><b>지원 SKU당 8</b>이 기본값입니다. <a href="https://ai.azure.com/managementCenter/quota" target="_blank" rel="noopener">Foundry 포털 Quota 화면</a>에서 사용량 확인과 상향 요청을 합니다.</p></div>
@@ -563,10 +426,11 @@ body[data-lang="en"] .lang-ko{display:none}
   <tbody>
     <tr><td>NVIDIA A100</td><td><code>A100_80GB</code></td><td>80 GB</td><td>$3.95 / GPU-h</td></tr>
     <tr><td>NVIDIA H100</td><td><code>H100_80GB</code></td><td>80 GB</td><td>$7.91 / GPU-h</td></tr>
-    <tr><td>NVIDIA H200</td><td><code>H200_141GB</code></td><td>141 GB</td><td><span class="tag roadmap">Coming soon</span></td></tr>
+    <tr><td>NVIDIA H200</td><td><code>H200_141GB</code></td><td>141 GB</td><td>$9.10 / GPU-h</td></tr>
     <tr><td>AMD MI300X</td><td><code>MI300_192GB</code></td><td><b>192 GB</b></td><td>$7.91 / GPU-h — H100과 동일 단가</td></tr>
   </tbody>
 </table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">단가는 <a href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/" target="_blank" rel="noopener">Foundry Models 공식 가격 페이지</a> 기준(2026-10-07 확인) · 계약 전 라이브 값 재확인 권장.</p>
 <div class="warn">
   <b>식별자 표기 주의</b>
   MI300X는 공식 문서에 <code>MI_300_192GB</code>로 표기된 곳이 있으나, <b>포털과 요청 폼의 실제 값은 <code>MI300_192GB</code></b>입니다.
@@ -627,10 +491,17 @@ body[data-lang="en"] .lang-ko{display:none}
   <b>요청 폼 준비물</b> — 리전, 구독 ID, 사유, 가속기 계열, <b>요청 후 총 쿼터 수량</b>, 배포 예정 모델의 Hugging Face ID.
 </div>
 
-<!-- ============================ PART C ============================ -->
-<h2 id="partC">Part C · 전환 실습</h2>
+<div class="note">
+  <b>모델 요청 프로세스 — 카탈로그에 없는 모델을 올리려면</b>
+  ① <b>REQUEST</b> — 모델 ID·버전, 유스케이스·모달리티, 예상 규모·리전, 가속기 선호 제출 →
+  ② <b>CURATE</b> — 수요, 라이선스·보안, 아키텍처 지원, 템플릿·가속기 옵션 검토 →
+  ③ <b>PUBLISH</b> — 검증된 가중치, 서명된 런타임 이미지, 호환 템플릿, 모델 카드·라이선스 메타데이터 게시
+</div>
 
-<h3 id="c1">C1. 배포 5단계 — 카탈로그에서 엔드포인트까지</h3>
+<!-- ============================ PART B ============================ -->
+<h2 id="partB">Part B · 전환 실습</h2>
+
+<h3 id="b1">B1. 배포 5단계 — 카탈로그에서 엔드포인트까지</h3>
 <p>포털, Python SDK, REST 모두 <b>동일한 모델 · 템플릿 · 가속기 · 용량 값</b>을 사용합니다. 일반적인 프로비저닝 시간은 10–15분입니다.</p>
 <ol class="steps">
   <li><h3>Discover</h3><p>모델 카탈로그에서 <b>Deployment option = Managed compute</b>로 필터하고 <b>Available in my project</b>로 가용성을 확인합니다.</p></li>
@@ -668,7 +539,7 @@ body[data-lang="en"] .lang-ko{display:none}
 <div class="tip">
   <b>화면에서 확인할 것</b>
   Step 4 화면의 <b>Model ID</b>와 <b>Deployment template ID</b>는 그대로 복사해
-  <a href="#c3">C3의 관리 SDK 코드</a>의 <code>MODEL_ID</code> · <code>TEMPLATE_ID</code>에 넣으면 됩니다. 포털과 SDK가 동일한 값을 사용합니다.
+  <a href="#b3" style="color:inherit">B3의 관리 SDK 코드</a>의 <code>MODEL_ID</code> · <code>TEMPLATE_ID</code>에 넣으면 됩니다. 포털과 SDK가 동일한 값을 사용합니다.
 </div>
 
 <h4>배포 템플릿 안에 들어있는 것 (참고)</h4>
@@ -716,14 +587,14 @@ body[data-lang="en"] .lang-ko{display:none}
 </div>
 <p><b>읽는 법</b> — <code>environmentId</code>가 런타임 이미지 버전을 고정하고, 환경 변수가 컨텍스트 길이와 파서를 결정하며, <code>acceleratorMaps</code>가 <b>과금 단위</b>(인스턴스당 GPU 수)를 정의합니다. 5분 워밍업 프로브는 롤아웃 판정을 보호합니다.</p>
 
-<h3 id="c2">C2. 커스텀 모델 <span class="tag roadmap">Coming soon</span></h3>
+<h3 id="b2">B2. 커스텀 모델 <span class="tag roadmap">Coming soon</span></h3>
 
 <div class="warn draftbar">
   <b>Coming soon</b>
   이 절은 준비 중입니다.
 </div>
 
-<h3 id="c3">C3. 코드 전환 — 두 줄만 바꿉니다</h3>
+<h3 id="b3">B3. 코드 전환 — 두 줄만 바꿉니다</h3>
 <p>자체 vLLM OpenAI 서버를 쓰고 있었다면, 애플리케이션 변경은 <b>base URL과 인증</b> 뿐입니다.</p>
 
 <h4>Before — 자체 vLLM 엔드포인트</h4>
@@ -786,7 +657,7 @@ poller = client.managed_compute_deployments.begin_create_or_update(
 deployment = poller.result()</pre>
 <p>기존 Terraform/Bicep의 AKS 노드풀 + Helm 차트 정의가 이 한 블록으로 대체됩니다. <code>capacity</code>만 바꾸면 스케일아웃입니다.</p>
 
-<h3 id="c4">C4. 네트워크 · 인증 · 권한 <span class="tag wip">Working on</span></h3>
+<h3 id="b4">B4. 네트워크 · 인증 · 권한 <span class="tag wip">Working on</span></h3>
 
 <div class="warn draftbar">
   <b>Working on — 작성 중인 절입니다</b>
@@ -816,7 +687,7 @@ deployment = poller.result()</pre>
   </tbody>
 </table>
 
-<h3 id="c5">C5. 모니터링 — 설정 없이 자동 수집</h3>
+<h3 id="b5">B5. 모니터링 — 설정 없이 자동 수집</h3>
 <p>Prometheus·Grafana를 직접 구축하지 않아도 Azure Monitor에 메트릭이 자동 수집됩니다. <b>1분 단위</b>로 조회 가능하며 deployment, model, model version, region, status, stream type, API 기준으로 분할할 수 있습니다.</p>
 <table>
   <thead><tr><th style="width:16%">범주</th><th style="width:30%">질문</th><th>메트릭</th></tr></thead>
@@ -832,6 +703,7 @@ deployment = poller.result()</pre>
   이 값이 낮다면 프롬프트 구조(공통 프리픽스 배치)를 조정해 동일 GPU에서 처리량을 끌어올릴 여지가 있습니다.
   <code>TokensPerSecond</code> ÷ 시간당 단가 = <b>$/1M 토큰</b> 계산의 분모가 됩니다(→ <a href="#d3">D3</a>).
 </div>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:6px 0 0">메트릭 ID는 실제 배포의 Azure Monitor Metrics 화면에서 확인하세요(포털 표기가 위 예시와 다를 수 있습니다).</p>
 
 <figure>
   <img src="assets/monitor-1-http.webp" alt="Foundry 포털 배포 Monitor 탭 — 총 토큰, 입출력 토큰, 모델 요청 수, 가용률 차트" loading="lazy">
@@ -840,7 +712,7 @@ deployment = poller.result()</pre>
 
 <figure>
   <img src="assets/monitor-2-latency.webp" alt="Foundry 포털 지연 메트릭 화면" loading="lazy">
-  <figcaption><b>지연 메트릭</b> — TTFT, 토큰 간 간격, end-to-end 백분위수를 확인합니다. <a href="#a2">Part A 벤치마크</a>의 TTFT/TBT 수치를 이 화면에서 그대로 수집할 수 있습니다.</figcaption>
+  <figcaption><b>지연 메트릭</b> — TTFT, 토큰 간 간격, end-to-end 백분위수를 확인합니다. <a href="#c2">C2 표준 워크로드 검증</a>의 TTFT/TBT 수치를 이 화면에서 그대로 수집할 수 있습니다.</figcaption>
 </figure>
 
 <div class="figrow two">
@@ -860,7 +732,7 @@ deployment = poller.result()</pre>
   벤치마크 데이터 수집은 후자를 사용하세요.
 </div>
 
-<h3 id="c6">C6. 스케일아웃과 캐시 라우팅</h3>
+<h3 id="b6">B6. 스케일아웃과 캐시 라우팅</h3>
 <p>자체 스택에서는 게이트웨이·라우터·세션 어피니티를 직접 구현해야 했지만, Foundry 라우터가 <b>미처리 프롬프트 토큰 부하를 균형화하면서 동시에 캐시 유효성과 세션 지역성을 보존</b>합니다.</p>
 <div class="grid g4">
   <div class="card"><h4>프롬프트 캐시</h4><p>반복되는 프리픽스에 대해 KV 상태를 재사용합니다.</p></div>
@@ -870,7 +742,7 @@ deployment = poller.result()</pre>
 </div>
 <p>스케일 조작은 <b>모델 인스턴스 수 변경</b> 하나뿐입니다. 노드 추가, 스케줄러 튜닝, 라우터 재설정이 필요 없습니다.</p>
 
-<h3 id="c7">C7. 전환 체크리스트</h3>
+<h3 id="b7">B7. 전환 체크리스트</h3>
 <table>
   <thead><tr><th style="width:6%">#</th><th style="width:28%">단계</th><th>확인 항목</th></tr></thead>
   <tbody>
@@ -888,6 +760,191 @@ deployment = poller.result()</pre>
   </tbody>
 </table>
 
+<!-- ============================ PART C ============================ -->
+<h2 id="partC">Part C · 벤치마크로 본 선택 기준</h2>
+<div class="note">
+  <b>이 파트의 범위</b>
+  모든 조합을 동일하게 측정한 full matrix가 아니라, <b>고객 sizing 판단에 필요한 대표 조합</b>을 측정한 결과입니다.
+  Sample workload 검증과 Workload-shape benchmark 를 함께 사용하며, <b>SLO를 고정한 상태의 처리량만</b> 유효한 비교로 취급합니다.
+  <br><span><b>이 파트의 흐름:</b> C1 측정 범위·해석 기준 → C2 표준 워크로드 검증 → C3 H100 vs MI300X 선택 → C4 shape별 sizing → C5 운영점 확정(저비용/균형/저지연).</span>
+</div>
+
+<h3 id="c1">C1. 테스트 범위와 해석 기준</h3>
+<h4>측정 범위</h4>
+<table>
+  <thead><tr><th style="width:22%">구분</th><th style="width:34%">측정 범위</th><th>목적</th></tr></thead>
+  <tbody>
+    <tr><td>Sample workload 검증</td><td>1024 input / 512 output · c1~c64</td><td>Managed Compute가 중간형 workload에서 안정적인지 확인</td></tr>
+    <tr><td>모델 비교</td><td>Gemma 4 26B A4B (MoE) · Gemma 4 31B Dense</td><td>MoE/A4B와 Dense의 거동 차이 확인</td></tr>
+    <tr><td>accelerator 비교</td><td>H100 · MI300X · 2×H100(일부)</td><td>H100과 MI300X 선택 기준 확인</td></tr>
+    <tr><td>VM baseline</td><td>VM-H100(일부)</td><td>self-managed vLLM 대비 참고</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">모든 조합을 동일하게 측정한 full matrix가 아니라, 고객 sizing 판단에 필요한 대표 조합을 측정한 결과입니다.</p>
+
+<h4>비교군</h4>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th style="width:26%">구성</th><th>세부 사양</th><th style="width:16%">시간당 단가</th></tr></thead>
+  <tbody>
+    <tr><td><b>MC-MI</b></td><td>MI300X on Managed Compute</td><td>MI300X 192GB × 1 / instance</td><td>$7.91 / h</td></tr>
+    <tr><td><b>MC-H</b></td><td>H100 on Managed Compute</td><td>H100 80GB × 1 / instance</td><td>$7.91 / h</td></tr>
+    <tr><td><b>MC-H×2</b></td><td>2×H100 on Managed Compute</td><td>H100 80GB × 2 / instance</td><td>$15.82 / h</td></tr>
+    <tr><td><b>VM-H</b></td><td>H100 on IaaS VM (자체 vLLM)</td><td>H100 80GB · 자체 운영 (GPU/hr)</td><td>$12.29 / h</td></tr>
+    <tr><td><b>VM-MI</b></td><td>MI300X on IaaS VM (자체 vLLM)</td><td>MI300X 192GB · 자체 운영 (GPU/hr)</td><td>$6.00 / h</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">단가는 인스턴스(GPU 수 반영) 시간당 기준 · MC는 GPU당 $7.91 · VM 단가는 East US 2 리전 기준.</p>
+
+<h4>지표 해석 기준</h4>
+<table>
+  <thead><tr><th style="width:20%">지표</th><th>정의</th></tr></thead>
+  <tbody>
+    <tr><td><code>out_tok/s</code></td><td>인스턴스 총 출력 처리량 — sizing·$/토큰의 분모</td></tr>
+    <tr><td><code>TTFT</code></td><td>Time To First Token, 첫 토큰까지 지연 — 체감 반응성</td></tr>
+    <tr><td><code>ITL / TPOT</code></td><td>토큰 간 간격 — 스트리밍 속도</td></tr>
+    <tr><td><code>$/Mtok</code></td><td>100만 토큰당 비용 — C2는 <b>output 토큰</b> 기준, C4·C5(Workload-shape benchmark)는 <b>total(input+output)</b> 기준 — <a href="#d3">D3</a>로 연결</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>고정 파라미터와 해석 원칙</b>
+  ISL 1024 · OSL 512 · requests 100 · 동시성 사다리 1·2·4·8·16·32·64. 단일 workload shape임을 전제로 함.
+</div>
+
+<h3 id="c2">C2. Sample workload 검증: 1024 input / 512 output</h3>
+<p>모델별로 <b>MC-H100 / MC-MI300X / VM-H100</b>을 비교합니다. $/1M out은 각 구성의 시간당 단가와 c64 output TPS로 산출한 값입니다.</p>
+
+<h4>Gemma 4 26B A4B (MoE)</h4>
+<table>
+  <thead><tr><th>구성</th><th>c64 out TPS</th><th>c64 TTFT avg</th><th>c64 ITL avg</th><th>c1 TTFT AVG (vs p99)</th><th>$/1M out (c64)</th><th>해석</th></tr></thead>
+  <tbody>
+    <tr><td><b>MC-H100</b></td><td>2,568</td><td>657ms</td><td>24.49ms</td><td>224ms (471ms)</td><td>$0.86</td><td>안정적 scale</td></tr>
+    <tr><td><b>MC-MI300X</b></td><td>2,390</td><td>592ms</td><td>28.57ms</td><td>716ms (4,004ms)</td><td>$0.92</td><td>유사 처리량, 저부하 지연 큼</td></tr>
+    <tr><td><b>VM-H100</b></td><td>2,452</td><td>192ms</td><td>20.46ms</td><td>108ms (120ms)</td><td>$1.39</td><td>latency 우수</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <b>메시지</b>
+  26B A4B는 H100에서도 충분히 좋은 성능을 보입니다. Managed Compute와 VM의 throughput은 유사하며, VM은 latency가 더 낮지만
+  Managed Compute는 운영 단순화 이점이 있습니다. MI300X는 <b>저동시성 TTFT가 크게 나쁩니다</b>(c1 p99 4.0s) — 저부하·latency-first엔 H100이 유리(→ <a href="#c3">C3</a>).
+</div>
+
+<h4>Gemma 4 31B Dense</h4>
+<p style="margin:0 0 6px">주의: 31B Dense는 H100 1장에서 고동시성 포화가 급하므로, 아래 c64 수치는 <b>포화 영역 내</b> 값입니다. 실제 운영점은 더 낮은 동시성(~c8)이어야 합니다.</p>
+<table>
+  <thead><tr><th>구성</th><th>c64 out TPS</th><th>c64 TTFT avg</th><th>c64 ITL avg</th><th>안정 운영점</th><th>$/1M out (c64)</th><th>해석</th></tr></thead>
+  <tbody>
+    <tr><td><b>MC-H100</b></td><td>352</td><td>20.4s</td><td>30.71ms</td><td>~c8 (c16부터 급등)</td><td>$6.24</td><td>고동시성 포화</td></tr>
+    <tr><td><b>MC-MI300X</b></td><td>1,052</td><td>3.18s</td><td>49.30ms</td><td>c64까지 확장</td><td>$2.09</td><td>처리량/TTFT 우위</td></tr>
+    <tr><td><b>VM-H100</b></td><td>532</td><td>26.4s</td><td>36.73ms</td><td>~c8 (동일 포화)</td><td>$6.42</td><td>MC-H100보다 throughput 높음</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <b>메시지</b>
+  31B Dense는 H100 1장에서 고동시성 부담이 큽니다. 같은 1024/512 workload에서도 MI300X가 더 안정적인 운영점을 제공합니다.
+</div>
+<p style="margin:10px 0 4px"><b>c64만 보면 오해 — MC-H100의 포화 이후 구간입니다.</b> 아래 데이터가 "무너지는 지점"을 보여줍니다.</p>
+<table>
+  <thead><tr><th>31B MC-H100</th><th>c8</th><th>c16</th><th>c32</th><th>c64</th></tr></thead>
+  <tbody>
+    <tr><td><b>out_tok/s</b></td><td>266</td><td>397 (peak)</td><td>341</td><td>352</td></tr>
+    <tr><td><b>TTFT avg</b></td><td>0.6s</td><td>3.9s</td><td>13.0s</td><td>20.4s</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/1M out은 동일 동시성(c64) 기준 산출값입니다. 31B/H100은 포화 구간이므로 실제 운영점(~c8)에서의 비용은 이와 다릅니다.</p>
+
+<h3 id="c3">C3. H100 vs MI300X 선택 기준</h3>
+<p>선택은 <b>모델 크기</b>와 <b>컨텍스트 길이</b> 두 축으로 정리됩니다. 아래 매트릭스에서 워크로드가 어느 칸에 속하는지 먼저 확인하세요.</p>
+<table>
+  <thead><tr><th style="width:28%"></th><th>short context (1k급)</th><th>long context (10k+)</th></tr></thead>
+  <tbody>
+    <tr><td><b>MoE · 중소형<br><small>(예: 26B A4B)</small></b></td><td>H100</td><td>H100 → 부하↑ 시 MI300X</td></tr>
+    <tr><td><b>Dense · 대형<br><small>(예: 31B)</small></b></td><td>H100 또는 MI300X</td><td><b>MI300X</b></td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">저부하·저동시성에서 응답 지연(TTFT)이 최우선이면 H100 — MI300X는 저동시성 TTFT가 열세입니다(→ <a href="#c2">C2</a> 근거).</p>
+
+<div class="tip">
+  <b>기본값은 H100, 전환 트리거로 판단</b>
+  일반적인 short/medium context 오픈 모델 서빙의 합리적 출발점은 <b>H100</b>입니다. 아래 조건 중 하나라도 해당하면 <b>MI300X로 전환</b>을 검토하세요.
+  <ul style="margin:8px 0 0">
+    <li><b>Dense 대형 모델</b> — H100 1장은 고동시성에서 쉽게 포화(→ <a href="#c2">C2</a>)</li>
+    <li><b>컨텍스트 10k+ 장문</b> — KV cache가 커질수록 192GB 이점이 커짐</li>
+    <li><b>고동시성 배치 비용 최적화</b> — 같은 비용으로 더 많은 토큰 처리(→ <a href="#c4">C4</a>)</li>
+  </ul>
+  메커니즘은 단순합니다 — MI300X 192GB → 더 큰 KV cache·배치 여력 → 고동시성·장컨텍스트에서 <b>포화가 늦게 옵니다</b>.
+</div>
+<div class="note">
+  <b>2×H100은 언제?</b>
+  "단일 H100 포화 + NVIDIA 스택 유지"가 필요하거나 <b>토큰 스트리밍 지연(ITL)을 최소화</b>해야 할 때의 scale-up 경로입니다.
+  단 <b>단가가 2배($15.82/h)</b>이므로, 같은 동시성에서 $/Mtok을 MI300X와 비교해 결정해야 합니다.
+</div>
+
+<h3 id="c4">C4. Workload shape별 sizing 참고 — 31B Dense</h3>
+<p>해당 벤치마크는 <b>Gemma 4 31B Dense 단일 모델</b>을 H100(16k) / MI300X(256k) / 2×H100(256k)에서 4개 workload shape으로 측정했습니다. 아래는 각 shape의 배치(Cheapest) 경제성과 저지연(Fastest) 특성입니다.</p>
+
+<h4>표 1 — Cheapest $/Mtok (배치·고활용, 낮을수록 좋음)</h4>
+<table>
+  <thead><tr><th>Workload shape</th><th>H100 (16k)</th><th>MI300X (256k)</th><th>2×H100 (256k)</th><th>관찰</th></tr></thead>
+  <tbody>
+    <tr><td>10k · 2k-in / 8k-out <small>(긴 출력)</small></td><td>4.086</td><td><b>0.135</b></td><td>5.785</td><td>MI300X 약 30배↓</td></tr>
+    <tr><td>10k · 8k-in / 2k-out <small>(긴 입력)</small></td><td>2.727</td><td><b>0.309</b></td><td>3.310</td><td>MI300X 약 9배↓</td></tr>
+    <tr><td>1k · 200-in / 800-out</td><td>1.545</td><td><b>0.647</b></td><td>0.713</td><td>MI300X ≈ 2×H100</td></tr>
+    <tr><td>1k · 800-in / 200-out</td><td>1.080</td><td><b>0.446</b></td><td>1.394</td><td>MI300X 최저</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/Mtok = total(input+output) 기준. 단가 가정에 따라 달라질 수 있어 <a href="#c1">비교군</a> 단가와 교차검증 필요.</p>
+<div class="tip">
+  <b>메시지</b>
+  context가 길어질수록(10k) MI300X 192GB의 KV cache 이점이 비용으로 직결됩니다 — 긴 출력(2k-in/8k-out)에서 격차 최대(약 30배).
+  짧은 1k shape에서는 MI300X·2×H100·H100 간 차이가 작아집니다.
+</div>
+
+<h4>표 2 — Fastest ITL (토큰 스트리밍 지연, 낮을수록 빠름)</h4>
+<table>
+  <thead><tr><th>Workload shape</th><th>H100 (16k)</th><th>MI300X (256k)</th><th>2×H100 (256k)</th><th>관찰</th></tr></thead>
+  <tbody>
+    <tr><td>1k · 200-in / 800-out</td><td>0.026</td><td>0.018</td><td><b>0.014</b></td><td>2×H100 최저 ITL</td></tr>
+    <tr><td>1k · 800-in / 200-out</td><td>0.025</td><td>0.018</td><td><b>0.014</b></td><td>2×H100 최저 ITL</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>두 축 정리</b>
+  두 가지 목적에 따라 답이 갈립니다. <b>같은 비용으로 더 많은 토큰을 처리</b>하려면 MI300X가 유리하고,
+  <b>사용자가 느끼는 응답 속도(토큰이 흘러나오는 속도, ITL)를 최우선</b>으로 한다면 2×H100이 가장 빠릅니다.
+</div>
+<div class="tip">
+  <b>sizing 공식</b>
+  <span class="mono">필요 인스턴스 = 목표 TPS ÷ (SLO 내 per-instance out_tok/s)</span> — C2의 안정 운영점과 <a href="#partD">Part D</a> 비용으로 바로 환산됩니다.
+</div>
+
+<h3 id="c5">C5. 운영점 선택: Cheapest / Blended / Fastest</h3>
+<p>운영점은 shape별로 <b>Cheapest / Blended / Fastest</b> 세 가지로 나옵니다. 31B Dense 권장 구성인 <b>MI300X(256k)</b>의 경우 벤치마크 데이터포인트는 아래와 같습니다.</p>
+<h4>Highlights per token config — Gemma 4 31B Dense · MI300X (256k)</h4>
+<div style="overflow-x:auto">
+<table>
+  <thead>
+    <tr><th rowspan="2">Token config</th><th colspan="4">Cheapest</th><th colspan="4">Blended</th><th colspan="4">Fastest</th></tr>
+    <tr>
+      <th>$/Mtok</th><th>conc</th><th>TPS</th><th>TTFT(s)</th>
+      <th>$/Mtok</th><th>conc</th><th>TPS</th><th>TTFT(s)</th>
+      <th>$/Mtok</th><th>conc</th><th>TPS</th><th>TTFT(s)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>10k · 2k-in/8k-out</td><td>0.135</td><td>128</td><td>16,242</td><td>19.55</td><td>0.627</td><td>8</td><td>3,502</td><td>1.15</td><td>2.872</td><td>1</td><td>765</td><td>0.87</td></tr>
+    <tr><td>10k · 8k-in/2k-out</td><td>0.309</td><td>64</td><td>7,108</td><td>35.92</td><td>0.963</td><td>8</td><td>2,281</td><td>4.21</td><td>3.834</td><td>1</td><td>573</td><td>1.88</td></tr>
+    <tr><td>1k · 200-in/800-out</td><td>0.647</td><td>128</td><td>3,397</td><td>1.27</td><td>2.385</td><td>16</td><td>921</td><td>0.40</td><td>22.239</td><td>1</td><td>99</td><td>0.78</td></tr>
+    <tr><td>1k · 800-in/200-out</td><td>0.446</td><td>128</td><td>4,925</td><td>5.69</td><td>1.615</td><td>8</td><td>1,360</td><td>0.71</td><td>9.238</td><td>1</td><td>238</td><td>0.55</td></tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/Mtok = total(input+output) 기준 · Cheapest = min $/Mtok · Blended = Pareto-knee(비용·지연 균형) · Fastest = min e2e 지연.</p>
+<div class="note">
+  <b>해석</b>
+  같은 shape에서도 Fastest↔Cheapest 간 $/Mtok이 최대 <b>30배 이상</b> 벌어집니다(1k·200-in/800-out: $22.24 → $0.65).
+  따라서 <b>SLO(TTFT·ITL)를 먼저 고정한 뒤 운영점을 선택</b>해야 합니다.
+</div>
+
 <!-- ============================ PART D ============================ -->
 <h2 id="partD">Part D · 비용과 의사결정</h2>
 
@@ -904,6 +961,7 @@ deployment = poller.result()</pre>
     <tr><td><b>A100</b></td><td>80 GB</td><td>Global Managed Compute</td><td style="text-align:right"><b>$3.95</b> / accelerator-hour</td></tr>
     <tr><td><b>H100</b></td><td>80 GB</td><td>Global Managed Compute</td><td style="text-align:right"><b>$7.91</b> / accelerator-hour</td></tr>
     <tr><td><b>MI300X</b></td><td><b>192 GB</b></td><td>Global Managed Compute</td><td style="text-align:right"><b>$7.91</b> / accelerator-hour</td></tr>
+    <tr><td><b>H200</b></td><td>141 GB</td><td>Global Managed Compute</td><td style="text-align:right"><b>$9.10</b> / accelerator-hour</td></tr>
   </tbody>
 </table>
 <div class="tip">
@@ -916,7 +974,7 @@ deployment = poller.result()</pre>
 <div class="note">
   <b>추가 할인</b>
   Azure Consumption Discount(ACD)가 적용됩니다. Commerce Reservations(예약 할인)은 로드맵입니다. <span class="tag roadmap">Roadmap</span>
-  위 단가는 2026-08 리테일 기준이며, 최신 값은 Azure Retail Prices API로 조회하세요(→ <a href="#refs">참고 문서</a>).
+  위 단가는 <a href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/" target="_blank" rel="noopener">Foundry Models 공식 가격 페이지</a> 기준입니다(2026-10-07 확인).
 </div>
 
 <h4>템플릿 형태별 시간당 비용 예시</h4>
@@ -932,7 +990,7 @@ deployment = poller.result()</pre>
 </table>
 
 <h3 id="d2">D2. 시나리오 비교표</h3>
-<p>아래 표에 벤치마크 실측치를 대입해 고객별 비교를 완성합니다. <b>수치는 자리표시자</b>이며 실측 결과로 대체해야 합니다.</p>
+<p><span>아래 표에 <b>Part C 벤치마크 결과</b>를 활용해 고객별 비교를 완성합니다. <b>예시 행은 템플릿</b>이니 고객 워크로드 실측치로 대체하세요.</span></p>
 <table>
   <thead><tr>
     <th>항목</th><th>현행 IaaS VM</th><th>Managed Compute (H100)</th><th>Managed Compute (MI300X)</th>
@@ -943,12 +1001,13 @@ deployment = poller.result()</pre>
     <tr><td>운영 인건비</td><td>K8s·런타임·패치·라우터 (FTE)</td><td>—</td><td>—</td></tr>
     <tr><td>Day-0 모델 도입</td><td>수일~수주 (포팅 프로젝트)</td><td>카탈로그 즉시</td><td>카탈로그 즉시</td></tr>
     <tr><td>확장 리드타임</td><td>쿼터 + 노드 증설</td><td>인스턴스 수 변경</td><td>인스턴스 수 변경</td></tr>
-    <tr><td><b>$ / 1M output tokens</b></td><td>측정 필요</td><td>측정 필요</td><td>측정 필요</td></tr>
+    <tr><td><b>$ / 1M output tokens</b><br><small>Gemma 31B 예시</small></td><td>$6.42</td><td>$6.24</td><td><b>$2.09</b></td></tr>
   </tbody>
 </table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/1M output tokens는 <a href="#c2">C2</a> Gemma 4 31B Dense · c64 기준 산출값입니다(IaaS VM = VM-H100). 고객 워크로드에서는 실제 모델·운영점으로 재측정하세요.</p>
 <div class="warn">
   <b>비교 시 반드시 포함할 것</b>
-  온프렘/자체 운영과 비교할 때 GPU 하드웨어 가격만 비교하면 실제 비용의 절반만 본 것입니다.  <b>유휴 GPU 비용, 운영 FTE, 패치·CVE 대응 공수, 라우터·모니터뭹 구축 비용, 확장 리드타임의 기회비용</b>을 함께 계산하세요.
+  온프렘/자체 운영과 비교할 때 GPU 하드웨어 가격만 비교하면 실제 비용의 절반만 본 것입니다.  <b>유휴 GPU 비용, 운영 FTE, 패치·CVE 대응 공수, 라우터·모니터링 구축 비용, 확장 리드타임의 기회비용</b>을 함께 계산하세요.
 </div>
 
 <h3 id="d3">D3. $ / 1M 토큰 산출법</h3>
@@ -967,7 +1026,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <ul style="margin:6px 0 0">
     <li><b>SLO를 고정한 상태의 처리량</b>을 쓰세요. TTFT p95 &lt; 목표치를 만족하는 최대 동시성에서의 TPS가 유효한 값입니다. SLO 없이 뽑은 최대 처리량은 실서비스에서 재현되지 않습니다.</li>
     <li>입력/출력 토큰 비율을 실제 트래픽과 맞추세요. 프리필 비중이 높은 RAG와 디코드 비중이 높은 챗은 결과가 크게 다릅니다.</li>
-    <li>멀티턴 시나리오에서는 <code>ContextTokensCacheMatchRate</code>가 높아지므로 <b>캐시 효과를 포함한 유효 처리량</b>으로 재계산하세요.</li>
+    <li>멀티턴 시나리오에서는 프리픽스 캐시 효율이 높아지므로 <b>캐시 효과를 포함한 유효 처리량</b>으로 재계산하세요(관련 메트릭 ID는 포털 Azure Monitor에서 확인 — B5 참조).</li>
   </ul>
 </div>
 
@@ -975,8 +1034,8 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <table>
   <thead><tr><th style="width:14%">시점</th><th>내용</th></tr></thead>
   <tbody>
-    <tr><td><span class="tag ok">Now</span></td><td>베이스 카탈로그 모델 · 프라이빗 네트워킹 · 캐싱 + 어피니티 라우팅 · 기본 쿼터 8/SKU · Global Managed Compute</td></tr>
-    <tr><td><span class="tag roadmap">Next</span></td><td>Data Zone Managed Compute · Capacity Reservations · <b>오토스케일링</b> · <b>H200 가속기</b></td></tr>
+    <tr><td><span class="tag ok">Now</span></td><td>베이스 카탈로그 모델 · 프라이빗 네트워킹 · 캐싱 + 어피니티 라우팅 · 기본 쿼터 8/SKU · Global Managed Compute · H200 가속기 제공 중</td></tr>
+    <tr><td><span class="tag roadmap">Next</span></td><td>Data Zone Managed Compute · Capacity Reservations · <b>오토스케일링</b></td></tr>
     <tr><td><span class="tag roadmap">Ignite 2026</span></td><td>GA 예정 (Ignite 2026 이전 목표)</td></tr>
     <tr><td><span class="tag roadmap">Expand</span></td><td>Full-weight BYOW(자체 가중치) · LoRA 어댑터 · Commerce Reservations</td></tr>
   </tbody>
@@ -984,26 +1043,26 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <div class="warn">
   <b>현재 제약 사항 — 사전 고지 필요</b>
   <ul style="margin:6px 0 0">
-    <li><b>Public Preview</b> — SLA가 제공되지 않으며 프로덕션 워크로드에는 아직 권장되지 않습니다. 고객 제안 시 반드시 명시하세요.</li>
+    <li><b>Public Preview</b> — SLA가 제공되지 않으며 프로덕션 워크로드에는 아직 권장되지 않습니다. 프로덕션 도입 전 이 점을 반드시 확인하세요.</li>
     <li><b>콘텐츠 필터링 미적용</b> — Azure AI Content Safety 필터가 Managed Compute 데이터 경로에 포함되어 있지 않습니다. 요청/응답 필터링이 필요하면 애플리케이션에서 Content Safety API를 직접 호출해야 합니다.</li>
     <li><b>오토스케일링 미지원</b> — 현재는 <b>모델 인스턴스 수를 수동으로 조정</b>해야 합니다. 트래픽 변동에 따른 자동 확장·축소는 <b>로드맵에 포함</b>되어 있으나 아직 제공되지 않으므로, 피크 기준으로 인스턴스를 잡거나 외부 자동화로 조정해야 합니다.</li>
-    <li><b>H200 미지원</b> — 현재 선택 가능한 가속기는 A100 · H100 · MI300X입니다. <b>H200(<code>H200_141GB</code>)은 곧 지원</b>될 예정입니다(<a href="#b5">B5 쿼터</a>).</li>
+    <li><b>가속기 선택지</b> — 현재 선택 가능한 가속기는 A100 · H100 · MI300X · <b>H200(<code>H200_141GB</code>, $9.10/GPU-h)</b>입니다(<a href="#a5">A5 쿼터</a>).</li>
     <li><b>커스텀 가중치(BYOW)는 아직 미지원</b> — 파인튜닝 모델을 서빙해야 한다면 로드맵 시점까지 IaaS 병행이 필요합니다.</li>
     <li><b>데이터 레지던시는 Global</b> — 처리 위치를 데이터 존 내로 한정해야 하는 요건이 있다면 Data Zone GA를 기다려야 합니다.</li>
-    <li><b>기본 쿼터 8/SKU</b> — 대규모 배포는 <a href="#b5">사전 쿼터 상향 요청</a>이 필수입니다.</li>
+    <li><b>기본 쿼터 8/SKU</b> — 대규모 배포는 <a href="#a5">사전 쿼터 상향 요청</a>이 필수입니다.</li>
     <li>가격·예약 용량·약정 할인 정책은 프리뷰 기간 중 변동 중입니다. 로드맵 계획과 시점도 변경될 수 있습니다.</li>
   </ul>
 </div>
 
 <h4>참고 사례</h4>
 <div class="card">
-  <p style="margin:0 0 6px"><span class="eyebrow">Customer proof</span></p>
+  <p style="margin:0 0 6px"><span class="eyebrow">레퍼런스</span></p>
   <div class="grid g3" style="margin:10px 0">
     <div class="stat"><div class="n">~1T</div><div class="l">OTel2.0용 처리 토큰</div></div>
     <div class="stat"><div class="n">~530</div><div class="l">Managed Compute를 통한 GPU</div></div>
     <div class="stat"><div class="n">430</div><div class="l">AMD Instinct MI300X GPU</div></div>
   </div>
-  <p style="margin:6px 0 0;font-size:14px">AT&amp;T는 Managed Compute 위에서 Phi-4로 OTel2.0 학습 데이터를 생성해 프론티어 모델 대비 <b>수천만 달러 규모의 비용을 절감</b>했습니다. MI300X가 전체 GPU의 다수를 차지합니다.</p>
+  <p style="margin:6px 0 0;font-size:14px">A사는 Managed Compute 위에서 Phi-4로 OTel2.0 학습 데이터를 생성해 프론티어 모델 대비 <b>수천만 달러 규모의 비용을 절감</b>했습니다. MI300X가 전체 GPU의 다수를 차지합니다.</p>
 </div>
 
 <!-- ============================ REFERENCES ============================ -->
@@ -1015,23 +1074,16 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <thead><tr><th style="width:34%">문서</th><th>설명</th></tr></thead>
   <tbody>
     <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute in Microsoft Foundry</a></td><td><b>가장 중요한 문서.</b> 모델 인스턴스, 배포 템플릿, 가속기 계열, 런타임, 엔드포인트 라우트, 스케일링, 과금·쿼터, RBAC, 제약사항 총정리</td></tr>
-    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed?tabs=openai-entra&amp;pivots=python-sdk" target="_blank" rel="noopener">Deploy open-source models with managed compute</a></td><td>포털·Python SDK 배포, 추론, 스케일링, 모니터링, 트러블슈팅 — <b>Part C의 1차 레퍼런스</b></td></tr>
-    <tr><td><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/model-catalog-overview" target="_blank" rel="noopener">Model catalog overview</a></td><td>카탈로그 구조, 필터, 모델 카드, 라이선스 — <b>C1 Step 1–2</b></td></tr>
-    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/quota" target="_blank" rel="noopener">Manage and increase quotas</a></td><td>쿼터 조회·상향 요청 절차 — <b>B5</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed?tabs=openai-entra&amp;pivots=python-sdk" target="_blank" rel="noopener">Deploy open-source models with managed compute</a></td><td>포털·Python SDK 배포, 추론, 스케일링, 모니터링, 트러블슈팅 — <b>Part B의 1차 레퍼런스</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview" target="_blank" rel="noopener">Microsoft Foundry Models overview</a></td><td>카탈로그 구조, 필터, 모델 카드, 라이선스 — <b>B1 Step 1–2</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/quota" target="_blank" rel="noopener">Manage and increase quotas</a></td><td>쿼터 조회·상향 요청 절차 — <b>A5</b></td></tr>
     <tr><td><a href="https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices" target="_blank" rel="noopener">Azure Retail Prices API</a></td><td>최신 가속기-시간 단가 조회 — <b>D1 단가 갱신</b></td></tr>
   </tbody>
 </table>
 
-<div class="note">
-  <b>모델 요청 프로세스</b>
-  ① <b>REQUEST</b> — 모델 ID·버전, 유스케이스·모달리티, 예상 규모·리전, 가속기 선호 제출 →
-  ② <b>CURATE</b> — 고객 수요, 라이선스·보안, 아키텍처 지원, 템플릿·가속기 옵션 검토 →
-  ③ <b>PUBLISH</b> — 검증된 가중치, 서명된 런타임 이미지, 호환 템플릿, 모델 카드·라이선스 메타데이터 게시
-</div>
-
 <footer>
-  <p><b>Foundry Managed Compute 전환 가이드</b> — Part A / B / C / D · v2.0 <span class="tag draft">Draft</span> · 최종 갱신 2026-08-25</p>
-  <p>Foundry Managed Compute LevelUp 자료(2026-08-24) 및 Microsoft Learn 공식 문서 기반. Managed Compute는 <b>Public Preview</b> 상태이며 가격·쿼터·로드맵 정보는 변경될 수 있습니다. 고객 제시 전 최신 공식 문서와 Azure Pricing으로 재확인하시기 바랍니다.</p>
+  <p><b>Foundry Managed Compute 전환 가이드</b> — Part A / B / C / D · v3.0 · 최종 갱신 2026-10-07</p>
+  <p>Microsoft Learn 공식 문서를 기반으로 작성되었습니다. Managed Compute는 <b>Public Preview</b> 상태이며 가격·쿼터·로드맵 정보는 변경될 수 있으므로, 최신 공식 문서와 Azure Pricing으로 재확인하시기 바랍니다.</p>
 </footer>
 </main>
 </div>
@@ -1041,25 +1093,26 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <div class="brand">Microsoft Foundry</div>
   <div class="brand-sub">Managed Compute<br>Migration Guide <span class="tag draft">Draft</span></div>
   <nav class="toc">
-    <a class="lvl1" href="#en-partA">Part A · Benchmarks <span class="tag wip">WIP</span></a>
-    <a class="lvl2" href="#en-a1">A1. Test design</a>
-    <a class="lvl2" href="#en-a2">A2. Throughput &amp; latency</a>
-    <a class="lvl2" href="#en-a3">A3. Cost efficiency</a>
-    <a class="lvl2" href="#en-a4">A4. Recommended setups</a>
-    <a class="lvl1" href="#en-partB">Part B · Concepts</a>
-    <a class="lvl2" href="#en-b1">B1. Deployment types</a>
-    <a class="lvl2" href="#en-b2">B2. The four choices</a>
-    <a class="lvl2" href="#en-b3">B3. Responsibility split</a>
-    <a class="lvl2" href="#en-b4">B4. IaaS VM mapping</a>
-    <a class="lvl2" href="#en-b5">B5. Quota &amp; capacity</a>
-    <a class="lvl1" href="#en-partC">Part C · Migration</a>
-    <a class="lvl2" href="#en-c1">C1. Deploy in 5 steps</a>
-    <a class="lvl2" href="#en-c2">C2. Custom models <span class="tag roadmap">Soon</span></a>
-    <a class="lvl2" href="#en-c3">C3. Code migration</a>
-    <a class="lvl2" href="#en-c4">C4. Network · Auth · Permissions <span class="tag wip">WIP</span></a>
-    <a class="lvl2" href="#en-c5">C5. Monitoring</a>
-    <a class="lvl2" href="#en-c6">C6. Scale-out &amp; caching</a>
-    <a class="lvl2" href="#en-c7">C7. Checklist</a>
+    <a class="lvl1" href="#en-partA">Part A · Concepts</a>
+    <a class="lvl2" href="#en-a1">A1. Deployment types</a>
+    <a class="lvl2" href="#en-a2">A2. The four choices</a>
+    <a class="lvl2" href="#en-a3">A3. Responsibility split</a>
+    <a class="lvl2" href="#en-a4">A4. IaaS VM mapping</a>
+    <a class="lvl2" href="#en-a5">A5. Quota &amp; capacity</a>
+    <a class="lvl1" href="#en-partB">Part B · Migration</a>
+    <a class="lvl2" href="#en-b1">B1. Deploy in 5 steps</a>
+    <a class="lvl2" href="#en-b2">B2. Custom models <span class="tag roadmap">Soon</span></a>
+    <a class="lvl2" href="#en-b3">B3. Code migration</a>
+    <a class="lvl2" href="#en-b4">B4. Network · Auth · Permissions <span class="tag wip">WIP</span></a>
+    <a class="lvl2" href="#en-b5">B5. Monitoring</a>
+    <a class="lvl2" href="#en-b6">B6. Scale-out &amp; caching</a>
+    <a class="lvl2" href="#en-b7">B7. Checklist</a>
+    <a class="lvl1" href="#en-partC">Part C · Benchmark choices</a>
+    <a class="lvl2" href="#en-c1">C1. Scope &amp; how to read</a>
+    <a class="lvl2" href="#en-c2">C2. Sample workload</a>
+    <a class="lvl2" href="#en-c3">C3. H100 vs MI300X</a>
+    <a class="lvl2" href="#en-c4">C4. Sizing by shape</a>
+    <a class="lvl2" href="#en-c5">C5. Operating points</a>
     <a class="lvl1" href="#en-partD">Part D · Economics</a>
     <a class="lvl2" href="#en-d1">D1. Cost formula</a>
     <a class="lvl2" href="#en-d2">D2. Scenario comparison</a>
@@ -1072,169 +1125,30 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <main>
   <div class="toptag">
     <span class="eyebrow">Foundry Managed Compute</span>
-    <span class="tag draft">Draft</span>
-    <span class="tag ghost">v2.0 · 2026-08-25</span>
-    <span class="tag roadmap">Public Preview</span>
+    <span class="tag ghost">v3.0 · 2026-10-07</span>
   </div>
-  <h1>From IaaS GPU VMs to Foundry Managed Compute</h1>
+  <h1>Managed Compute Migration Guide</h1>
   <p class="lede">
-    A practical guide for moving a self-operated GPU VM inference stack to Foundry Managed Compute.
-    Read it in order: benchmarks (A) → concepts (B) → migration hands-on (C) → cost and decisions (D).
+    A practical guide for moving a self-operated GPU VM inference stack to <span>Managed Compute</span>.
+    Read it in order: concepts (A) → migration hands-on (B) → <span>benchmark-based selection (C)</span> → cost and decisions (D).
   </p>
 
   <div class="warn draftbar">
     <b>Draft — work in progress</b>
-    The contents will keep changing. <b>Part A</b> and <b>C4</b> are <span class="tag wip">Working on</span>, and
-    <b>C2</b> is <span class="tag roadmap">Coming soon</span>.
-    <b>Do not distribute it to customers as-is.</b>
+    The contents will keep changing. <b>B4</b> is <span class="tag wip">Working on</span>, and
+    <b>B2</b> is <span class="tag roadmap">Coming soon</span>.
   </div>
 
   <div class="note">
     <b>How to read this document</b>
-    Decision-makers <b>A3 → B1 → B3 → D1</b> · platform engineers <b>B4 → B5 → C3 → C7</b> · performance validation <b>A1 → A2 → C5 → D3</b><br>
+    Decision-makers <b>A3 → C3 → C5 → D1</b> · platform engineers <b>A4 → A5 → B3 → B7</b> · performance validation <b>C1 → C2 → C4 → D3</b><br>
     Pricing, quota, and roadmap figures are <span class="tag ghost">as of 2026-08</span> and must be re-verified against Azure Pricing before any contract.
   </div>
 
 <!-- ============================ PART A ============================ -->
-<h2 id="en-partA">Part A · Benchmark results <span class="tag wip">Working on</span></h2>
-<div class="warn">
-  <b>Placeholder — awaiting measurement</b>
-  Every figure in this part is a <b>placeholder</b>. Once you fill in the <span class="tbd">TBD</span> cells,
-  <a href="#en-d2">D2 scenario comparison</a> and <a href="#en-d3">D3 $/1M tokens</a> complete automatically.
-  <b>Do not distribute to customers until finalized.</b>
-</div>
+<h2 id="en-partA">Part A · Concepts — what Managed Compute is</h2>
 
-<h3 id="en-a1">A1. Test design</h3>
-<h4>Comparison groups</h4>
-<table>
-  <thead><tr><th style="width:8%">ID</th><th style="width:26%">Configuration</th><th>Detailed spec</th><th style="width:16%">Hourly rate</th></tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b></td><td>MI300X on Managed Compute</td><td>MI300X 192GB × <span class="tbd">TBD</span> / instance</td><td>$7.91 / GPU-h</td></tr>
-    <tr><td><b>MC-H</b></td><td>H100 on Managed Compute</td><td>H100 80GB × <span class="tbd">TBD</span> / instance</td><td>$7.91 / GPU-h</td></tr>
-    <tr><td><b>MC-A</b></td><td>A100 on Managed Compute</td><td>A100 80GB × <span class="tbd">TBD</span> / instance</td><td>$3.95 / GPU-h</td></tr>
-    <tr><td><b>MC-H2</b> <span class="tag ghost">optional</span></td><td>H200 on Managed Compute</td><td>H200 141GB × <span class="tbd">TBD</span> / instance</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b></td><td>Self-hosted vLLM on IaaS VM</td><td><span class="tbd">VM SKU TBD</span> · self-operated</td><td><span class="tbd">TBD</span></td></tr>
-    <tr><td><b>RTX</b></td><td>RTX Pro (on-prem/quote)</td><td><span class="tbd">Model · card count TBD</span></td><td><span class="tbd">CAPEX conversion TBD</span></td></tr>
-  </tbody>
-</table>
-
-<h4>Test matrix</h4>
-<table>
-  <thead><tr><th style="width:16%">Axis</th><th>Setting</th></tr></thead>
-  <tbody>
-    <tr><td><b>Model</b></td><td>Mid-size (20–30B class) <span class="tbd">model name TBD</span> · Large/MoE <span class="tbd">model name TBD</span> — must include a size that reveals the MI300X 192GB advantage</td></tr>
-    <tr><td><b>Context</b></td><td>Both short templates (16K class) and long templates (128K–256K class)</td></tr>
-    <tr><td><b>Load pattern</b></td><td>① Short prompts · high concurrency (chat) ② Long prompts (RAG · agents) ③ Multi-turn sessions (cache hits) ④ Batch · offline generation</td></tr>
-    <tr><td><b>Concurrency</b></td><td>1 / 8 / 32 / 64 / 128 / <span class="tbd">saturation point TBD</span></td></tr>
-    <tr><td><b>I/O token ratio</b></td><td>Reflect real traffic — <span class="tbd">input:output = TBD</span></td></tr>
-    <tr><td><b>Harness</b></td><td>vLLM <code>benchmark_serving</code> (identical prompt set · fixed seed)</td></tr>
-    <tr><td><b>SLO targets</b></td><td>TTFT p95 &lt; <span class="tbd">TBD ms</span>, TBT p95 &lt; <span class="tbd">TBD ms</span></td></tr>
-    <tr><td><b>Measurement conditions</b></td><td>Warm up for <span class="tbd">TBD</span> min, then measure steady state for <span class="tbd">TBD</span> min; median of 3 runs</td></tr>
-  </tbody>
-</table>
-<div class="note">
-  <b>Conditions that determine the credibility of the results</b>
-  Only <b>throughput at a fixed SLO</b> is valid. Maximum throughput measured without an SLO does not reproduce in production and will be challenged during customer validation.
-  State explicitly that the same prompt set, token distribution, and seed were applied across all comparison groups.
-</div>
-
-<h3 id="en-a2">A2. Throughput and latency results</h3>
-<h4>Scenario 1 — Short prompts / high concurrency (chat)</h4>
-<table>
-  <thead><tr>
-    <th>Configuration</th><th>TTFT p50</th><th>TTFT p95</th><th>TBT p95</th><th>Output TPS</th><th>Max concurrency<br>(SLO met)</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-A</b> A100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b> self-hosted vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>RTX</b> RTX Pro</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-  </tbody>
-</table>
-
-<h4>Scenario 2 — Long prompts (RAG · agents)</h4>
-<table>
-  <thead><tr>
-    <th>Configuration</th><th>TTFT p50</th><th>TTFT p95</th><th>TBT p95</th><th>Output TPS</th><th>Max concurrency<br>(SLO met)</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-A</b> A100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b> self-hosted vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>RTX</b> RTX Pro</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-  </tbody>
-</table>
-
-<h4>Scenario 3 — Multi-turn sessions (prefix cache effect)</h4>
-<table>
-  <thead><tr>
-    <th>Configuration</th><th>Cache hit rate</th><th>TTFT improvement</th><th>Effective Output TPS</th><th>Notes</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">—</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">—</td></tr>
-    <tr><td><b>IAAS</b> self-hosted vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td>Depends on whether your own router implements affinity</td></tr>
-  </tbody>
-</table>
-<div class="note">
-  <b>Metric source</b>
-  Values for Managed Compute configurations can be read directly from Azure Monitor without any additional instrumentation
-  (<code>NormalizedTimeToFirstToken</code>, <code>NormalizedTimeBetweenTokens</code>, <code>TokensPerSecond</code>,
-  <code>ContextTokensCacheMatchRate</code>) — <a href="#en-c5">see C5 Monitoring</a>.
-</div>
-
-<div class="ph">
-  <div class="ph-t">Chart placeholder — throughput / TTFT curves vs. concurrency</div>
-  <div class="ph-d">A dual-axis chart revealing the saturation point of each configuration. Image to be inserted after measurement is complete.</div>
-</div>
-
-<h3 id="en-a3">A3. Cost efficiency — $ / 1M tokens</h3>
-<p>The calculation formula is identical to <a href="#en-d3">D3</a>. The table below represents <b>the conclusion of this entire document</b>.</p>
-<table>
-  <thead><tr>
-    <th>Configuration</th><th>Hourly cost</th><th>Output TPS<br>(SLO met)</th><th>$ / 1M output tokens</th><th>vs. MC-H</th>
-  </tr></thead>
-  <tbody>
-    <tr><td><b>MC-MI</b> MI300X</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>MC-H</b> H100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td>Baseline (1.00×)</td></tr>
-    <tr><td><b>MC-A</b> A100</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>IAAS</b> self-hosted vLLM</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-    <tr><td><b>RTX</b> RTX Pro</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td><td class="tbd">TBD</td></tr>
-  </tbody>
-</table>
-<div class="tip">
-  <b>Hypothesis — to be validated by measurement</b>
-  MI300X and H100 have the <b>same $7.91 hourly rate</b>. So if MI300X achieves higher concurrency and throughput thanks to its 192GB memory advantage,
-  <b>that throughput lead translates directly into a $/token lead</b>.
-  Identifying the <b>specific conditions (model size · context length · concurrency range)</b> under which this hypothesis holds is the primary goal of this test.
-</div>
-
-<h3 id="en-a4">A4. Recommended configurations by workload</h3>
-<table>
-  <thead><tr><th style="width:30%">Workload condition</th><th style="width:22%">Recommended configuration</th><th>Rationale</th></tr></thead>
-  <tbody>
-    <tr><td>Large model · long context · high concurrency</td><td class="tbd">TBD</td><td class="tbd">Cite A2/A3 results</td></tr>
-    <tr><td>Mid-size model · short prompts · low-latency priority</td><td class="tbd">TBD</td><td class="tbd">Cite A2/A3 results</td></tr>
-    <tr><td>Batch · offline bulk generation</td><td class="tbd">TBD</td><td class="tbd">Cite A2/A3 results</td></tr>
-    <tr><td>Intermittent · bursty traffic</td><td class="tbd">TBD</td><td>Weigh token-based billing against continuous GPU occupancy</td></tr>
-    <tr><td>Custom kernels · node-level control needed</td><td>Keep IaaS</td><td>Outside the scope where Managed Compute is a fit</td></tr>
-  </tbody>
-</table>
-
-<div class="ph">
-  <div class="ph-t">Estimated monthly cost · savings based on the customer's real traffic</div>
-  <div class="ph-d">
-    Calculated once the current profile (peak concurrency · daily tokens · current GPU count and actual utilization) is available.
-    Fill in the order: required instance count → monthly cost → savings vs. current.
-  </div>
-</div>
-
-<!-- ============================ PART B ============================ -->
-<h2 id="en-partB">Part B · Concepts — what Managed Compute is</h2>
-
-<h3 id="en-b1">B1. Three deployment types, one endpoint</h3>
+<h3 id="en-a1">A1. Three deployment types, one endpoint</h3>
 <p>Foundry offers three deployment types, and <b>all three share the same endpoint, authentication, SDK, private networking, observability, and invoice</b>. Choosing one is therefore not an architecture decision but a <b>billing and capacity decision</b>.</p>
 <table>
   <thead><tr><th>Deployment type</th><th>Billing unit</th><th>Best for</th><th>Model scope</th></tr></thead>
@@ -1250,7 +1164,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   Its cost structure is therefore <b>directly comparable to self-operated VMs</b>, and the more traffic you have, the better it looks against token billing.
 </div>
 
-<h3 id="en-b2">B2. The four choices — you pick a model, not a machine</h3>
+<h3 id="en-a2">A2. The four choices — you pick a model, not a machine</h3>
 <p>With VMs you decide the GPU topology, tensor parallelism, runtime flags, container image, health probes, and load balancing yourself. With Managed Compute you choose <b>just four things</b> and Foundry runs the rest of the serving stack.</p>
 <div class="grid g4">
   <div class="card"><h4>1 · Model</h4><p>Select a catalog model and its <b>version</b>. It is a registry asset with an explicit version.</p></div>
@@ -1272,7 +1186,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   There is no need to force-pack a workload onto an 8-GPU node or carry idle GPUs.
 </div>
 
-<h3 id="en-b3">B3. Responsibility split</h3>
+<h3 id="en-a3">A3. Responsibility split</h3>
 <table>
   <thead><tr><th style="width:50%">Operated by Microsoft</th><th style="width:50%">Decided · owned by the customer</th></tr></thead>
   <tbody>
@@ -1298,7 +1212,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 </table>
 <p>The <b>five production responsibilities</b> that remain in your backlog when running your own GPU stack (VM SKU · quota acquisition / Kubernetes / runtime images / routing · cache / patching · metrics · billing) are handed off to the platform.</p>
 
-<h3 id="en-b4">B4. IaaS GPU VM mapping</h3>
+<h3 id="en-a4">A4. IaaS GPU VM mapping</h3>
 <p>A mapping table to reference when moving an existing VM-based configuration to Managed Compute concepts.</p>
 <table>
   <thead><tr><th>IaaS VM approach (current)</th><th>Managed Compute (after migration)</th><th>Notes</th></tr></thead>
@@ -1310,10 +1224,11 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <tr><td>Ingress / API GW / load balancer / session affinity</td><td>Foundry router (prefix · session affinity)</td><td>KV cache-aware routing built in</td></tr>
     <tr><td>Build your own Prometheus + Grafana</td><td>Azure Monitor metrics collected with zero setup</td><td>TTFT/TBT/TPS provided by default</td></tr>
     <tr><td>Handle base-image CVEs · redeploy</td><td>Platform rolls out (no endpoint downtime)</td><td>No customer redeploy needed</td></tr>
-    <tr><td>Azure <b>VM quota</b> (vCPU-based)</td><td>Foundry <b>accelerator quota</b> (separate pool)</td><td>→ <a href="#en-b5">see B5</a></td></tr>
+    <tr><td>Azure <b>VM quota</b> (vCPU-based)</td><td>Foundry <b>accelerator quota</b> (separate pool)</td><td>→ <a href="#en-a5">see A5</a></td></tr>
     <tr><td>Download · scan · verify model weights yourself</td><td>Pre-staged, verified weights</td><td>No dependency on outbound access to HF Hub</td></tr>
   </tbody>
 </table>
+<p style="font-size:13px;margin:8px 0 0">Latest update (2026-09): beyond vLLM·SGLang, the Managed Compute runtime portfolio now includes <b>TensorRT-LLM · NVIDIA NIM · Text Embeddings Inference (TEI) · llama.cpp</b>, all Microsoft-signed/scanned, with <b>CVE patching rolled out to live deployments with no downtime</b> (<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#model-runtimes" target="_blank" rel="noopener">official docs</a>).</p>
 <div class="warn">
   <b>Caution — it is not a 1:1 mapping</b>
   One <code>Standard_ND96isr_H100_v5</code> ≈ 8 H100s, but Managed Compute allocates <b>only as many GPUs as the model actually needs</b>.
@@ -1321,7 +1236,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <b>A significant portion of the migration benefit originates here</b>, so measure your current GPU utilization first.
 </div>
 
-<h3 id="en-b5">B5. Quota and securing capacity</h3>
+<h3 id="en-a5">A5. Quota and securing capacity</h3>
 <p>Managed Compute quota is a <b>separate pool completely isolated from Azure VM quota</b>, and it is tracked per accelerator family (A100 / H100 / MI300X).</p>
 <div class="grid g3">
   <div class="card"><h4>Default allocation</h4><p><b>8 per supported SKU</b> is the default. Check usage and request increases on the <a href="https://ai.azure.com/managementCenter/quota" target="_blank" rel="noopener">Foundry portal Quota screen</a>.</p></div>
@@ -1336,10 +1251,11 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <tbody>
     <tr><td>NVIDIA A100</td><td><code>A100_80GB</code></td><td>80 GB</td><td>$3.95 / GPU-h</td></tr>
     <tr><td>NVIDIA H100</td><td><code>H100_80GB</code></td><td>80 GB</td><td>$7.91 / GPU-h</td></tr>
-    <tr><td>NVIDIA H200</td><td><code>H200_141GB</code></td><td>141 GB</td><td><span class="tag roadmap">Coming soon</span></td></tr>
+    <tr><td>NVIDIA H200</td><td><code>H200_141GB</code></td><td>141 GB</td><td>$9.10 / GPU-h</td></tr>
     <tr><td>AMD MI300X</td><td><code>MI300_192GB</code></td><td><b>192 GB</b></td><td>$7.91 / GPU-h — same rate as H100</td></tr>
   </tbody>
 </table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">Rates per the <a href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/" target="_blank" rel="noopener">official Foundry Models pricing page</a> (verified 2026-10-07) · re-verify live values before any contract.</p>
 <div class="warn">
   <b>Caution on identifier notation</b>
   MI300X is written as <code>MI_300_192GB</code> in some official documents, but <b>the actual value in the portal and request form is <code>MI300_192GB</code></b>.
@@ -1400,10 +1316,17 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <b>What to prepare for the request form</b> — region, subscription ID, justification, accelerator family, <b>total quota amount after the request</b>, and the Hugging Face ID of the model to be deployed.
 </div>
 
-<!-- ============================ PART C ============================ -->
-<h2 id="en-partC">Part C · Migration hands-on</h2>
+<div class="note">
+  <b>Model request process — to add a model not yet in the catalog</b>
+  ① <b>REQUEST</b> — Submit model ID · version, use case · modality, expected scale · region, and accelerator preference →
+  ② <b>CURATE</b> — Review demand, license · security, architecture support, and template · accelerator options →
+  ③ <b>PUBLISH</b> — Publish verified weights, a signed runtime image, compatible templates, and model card · license metadata
+</div>
 
-<h3 id="en-c1">C1. Deploy in 5 steps — from catalog to endpoint</h3>
+<!-- ============================ PART B ============================ -->
+<h2 id="en-partB">Part B · Migration hands-on</h2>
+
+<h3 id="en-b1">B1. Deploy in 5 steps — from catalog to endpoint</h3>
 <p>The portal, Python SDK, and REST all use the <b>same model · template · accelerator · capacity values</b>. Typical provisioning time is 10–15 minutes.</p>
 <ol class="steps">
   <li><h3>Discover</h3><p>Filter the model catalog by <b>Deployment option = Managed compute</b> and confirm availability with <b>Available in my project</b>.</p></li>
@@ -1441,7 +1364,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <div class="tip">
   <b>What to check on screen</b>
   Copy the <b>Model ID</b> and <b>Deployment template ID</b> from the Step 4 screen directly into
-  the <code>MODEL_ID</code> · <code>TEMPLATE_ID</code> of the <a href="#en-c3">management SDK code in C3</a>. The portal and SDK use the same values.
+  the <code>MODEL_ID</code> · <code>TEMPLATE_ID</code> of the <a href="#en-b3" style="color:inherit">management SDK code in B3</a>. The portal and SDK use the same values.
 </div>
 
 <h4>What is inside a deployment template (for reference)</h4>
@@ -1489,14 +1412,14 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 </div>
 <p><b>How to read it</b> — <code>environmentId</code> pins the runtime image version, the environment variables determine context length and parsers, and <code>acceleratorMaps</code> defines the <b>billing unit</b> (GPUs per instance). The 5-minute warmup probe protects rollout decisions.</p>
 
-<h3 id="en-c2">C2. Custom models <span class="tag roadmap">Coming soon</span></h3>
+<h3 id="en-b2">B2. Custom models <span class="tag roadmap">Coming soon</span></h3>
 
 <div class="warn draftbar">
   <b>Coming soon</b>
   This section is being prepared.
 </div>
 
-<h3 id="en-c3">C3. Code migration — you change two lines</h3>
+<h3 id="en-b3">B3. Code migration — you change two lines</h3>
 <p>If you were using your own vLLM OpenAI server, the only application changes are the <b>base URL and authentication</b>.</p>
 
 <h4>Before — self-hosted vLLM endpoint</h4>
@@ -1559,7 +1482,7 @@ poller = client.managed_compute_deployments.begin_create_or_update(
 deployment = poller.result()</pre>
 <p>Your existing Terraform/Bicep AKS node pool + Helm chart definitions are replaced by this single block. Scaling out is just changing <code>capacity</code>.</p>
 
-<h3 id="en-c4">C4. Network · Auth · Permissions <span class="tag wip">Working on</span></h3>
+<h3 id="en-b4">B4. Network · Auth · Permissions <span class="tag wip">Working on</span></h3>
 
 <div class="warn draftbar">
   <b>Working on — this section is in progress</b>
@@ -1589,7 +1512,7 @@ deployment = poller.result()</pre>
   </tbody>
 </table>
 
-<h3 id="en-c5">C5. Monitoring — collected automatically, no setup</h3>
+<h3 id="en-b5">B5. Monitoring — collected automatically, no setup</h3>
 <p>Metrics are collected in Azure Monitor automatically, without building your own Prometheus/Grafana. They are queryable at <b>1-minute grain</b> and can be split by deployment, model, model version, region, status, stream type, and API.</p>
 <table>
   <thead><tr><th style="width:16%">Category</th><th style="width:30%">Question</th><th>Metrics</th></tr></thead>
@@ -1605,6 +1528,7 @@ deployment = poller.result()</pre>
   If these are low, there is room to adjust prompt structure (placing a shared prefix) to raise throughput on the same GPU.
   <code>TokensPerSecond</code> ÷ hourly rate becomes the denominator of the <b>$/1M token</b> calculation (→ <a href="#en-d3">D3</a>).
 </div>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:6px 0 0">Confirm metric IDs on your live deployment's Azure Monitor Metrics screen (the portal naming may differ from the examples above).</p>
 
 <figure>
   <img src="assets/monitor-1-http.webp" alt="Foundry portal deployment Monitor tab — total tokens, input/output tokens, model request count, and availability rate charts" loading="lazy">
@@ -1613,7 +1537,7 @@ deployment = poller.result()</pre>
 
 <figure>
   <img src="assets/monitor-2-latency.webp" alt="Foundry portal latency metrics screen" loading="lazy">
-  <figcaption><b>Latency metrics</b> — View TTFT, inter-token intervals, and end-to-end percentiles. You can collect the TTFT/TBT figures for the <a href="#en-a2">Part A benchmark</a> directly from this screen.</figcaption>
+  <figcaption><b>Latency metrics</b> — View TTFT, inter-token intervals, and end-to-end percentiles. You can collect the TTFT/TBT figures for <a href="#en-c2">C2 standard workload validation</a> directly from this screen.</figcaption>
 </figure>
 
 <div class="figrow two">
@@ -1633,7 +1557,7 @@ deployment = poller.result()</pre>
   Use the latter for benchmark data collection.
 </div>
 
-<h3 id="en-c6">C6. Scale-out and cache-aware routing</h3>
+<h3 id="en-b6">B6. Scale-out and cache-aware routing</h3>
 <p>In a self-hosted stack you had to implement the gateway, router, and session affinity yourself, but the Foundry router <b>balances the outstanding prompt token load while simultaneously preserving cache validity and session locality</b>.</p>
 <div class="grid g4">
   <div class="card"><h4>Prompt cache</h4><p>Reuses KV state for repeated prefixes.</p></div>
@@ -1643,7 +1567,7 @@ deployment = poller.result()</pre>
 </div>
 <p>The only scaling lever is <b>changing the number of model instances</b>. No adding nodes, tuning the scheduler, or reconfiguring the router is required.</p>
 
-<h3 id="en-c7">C7. Migration checklist</h3>
+<h3 id="en-b7">B7. Migration checklist</h3>
 <table>
   <thead><tr><th style="width:6%">#</th><th style="width:28%">Step</th><th>Items to confirm</th></tr></thead>
   <tbody>
@@ -1661,6 +1585,191 @@ deployment = poller.result()</pre>
   </tbody>
 </table>
 
+<!-- ============================ PART C ============================ -->
+<h2 id="en-partC">Part C · Benchmark-based selection criteria</h2>
+<div class="note">
+  <b>Scope of this part</b>
+  This is not a full matrix measured identically across every combination, but a set of <b>representative combinations needed for customer sizing decisions</b>.
+  It uses sample workload validation alongside Workload-shape benchmark, and treats only <b>throughput at a fixed SLO</b> as a valid comparison.
+  <br><span><b>Flow of this part:</b> C1 scope &amp; how to read → C2 standard workload validation → C3 H100 vs MI300X selection → C4 sizing by shape → C5 operating-point selection (cheapest/balanced/fastest).</span>
+</div>
+
+<h3 id="en-c1">C1. Test scope and how to read it</h3>
+<h4>Measured scope</h4>
+<table>
+  <thead><tr><th style="width:22%">Category</th><th style="width:34%">Measured scope</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>Sample workload validation</td><td>1024 input / 512 output · c1~c64</td><td>Confirm Managed Compute is stable on a mid-size workload</td></tr>
+    <tr><td>Model comparison</td><td>Gemma 4 26B A4B (MoE) · Gemma 4 31B Dense</td><td>Compare MoE/A4B vs Dense behavior</td></tr>
+    <tr><td>Accelerator comparison</td><td>H100 · MI300X · 2×H100 (partial)</td><td>Establish H100 vs MI300X selection criteria</td></tr>
+    <tr><td>VM baseline</td><td>VM-H100 (partial)</td><td>Reference against self-managed vLLM</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">Not a full matrix measured identically across every combination, but the representative combinations needed for customer sizing decisions.</p>
+
+<h4>Comparison groups</h4>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th style="width:26%">Configuration</th><th>Detailed spec</th><th style="width:16%">Hourly rate</th></tr></thead>
+  <tbody>
+    <tr><td><b>MC-MI</b></td><td>MI300X on Managed Compute</td><td>MI300X 192GB × 1 / instance</td><td>$7.91 / h</td></tr>
+    <tr><td><b>MC-H</b></td><td>H100 on Managed Compute</td><td>H100 80GB × 1 / instance</td><td>$7.91 / h</td></tr>
+    <tr><td><b>MC-H×2</b></td><td>2×H100 on Managed Compute</td><td>H100 80GB × 2 / instance</td><td>$15.82 / h</td></tr>
+    <tr><td><b>VM-H</b></td><td>H100 on IaaS VM (self-hosted vLLM)</td><td>H100 80GB · self-operated (GPU/hr)</td><td>$12.29 / h</td></tr>
+    <tr><td><b>VM-MI</b></td><td>MI300X on IaaS VM (self-hosted vLLM)</td><td>MI300X 192GB · self-operated (GPU/hr)</td><td>$6.00 / h</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">Rates are per instance-hour (reflecting GPU count) · MC is $7.91 per GPU · VM rates are based on the East US 2 region.</p>
+
+<h4>How to read the metrics</h4>
+<table>
+  <thead><tr><th style="width:20%">Metric</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td><code>out_tok/s</code></td><td>Instance total output throughput — the denominator for sizing and $/token</td></tr>
+    <tr><td><code>TTFT</code></td><td>Time To First Token — perceived responsiveness</td></tr>
+    <tr><td><code>ITL / TPOT</code></td><td>Inter-token latency — streaming speed</td></tr>
+    <tr><td><code>$/Mtok</code></td><td>Cost per million tokens — C2 is <b>output-token</b> based, C4·C5 (Workload-shape benchmark) are <b>total (input+output)</b> based — links to <a href="#en-d3">D3</a></td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>Fixed parameters and reading principle</b>
+  ISL 1024 · OSL 512 · requests 100 · concurrency ladder 1·2·4·8·16·32·64. It assumes a single workload shape.
+</div>
+
+<h3 id="en-c2">C2. Sample workload validation: 1024 input / 512 output</h3>
+<p>For each model we compare <b>MC-H100 / MC-MI300X / VM-H100</b>. $/1M out is derived from each configuration's hourly rate and c64 output TPS.</p>
+
+<h4>Gemma 4 26B A4B (MoE)</h4>
+<table>
+  <thead><tr><th>Config</th><th>c64 out TPS</th><th>c64 TTFT avg</th><th>c64 ITL avg</th><th>c1 TTFT AVG (vs p99)</th><th>$/1M out (c64)</th><th>Interpretation</th></tr></thead>
+  <tbody>
+    <tr><td><b>MC-H100</b></td><td>2,568</td><td>657ms</td><td>24.49ms</td><td>224ms (471ms)</td><td>$0.86</td><td>Stable scaling</td></tr>
+    <tr><td><b>MC-MI300X</b></td><td>2,390</td><td>592ms</td><td>28.57ms</td><td>716ms (4,004ms)</td><td>$0.92</td><td>Similar throughput, high low-load latency</td></tr>
+    <tr><td><b>VM-H100</b></td><td>2,452</td><td>192ms</td><td>20.46ms</td><td>108ms (120ms)</td><td>$1.39</td><td>Superior latency</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <b>Takeaway</b>
+  26B A4B performs well even on H100. Managed Compute and VM throughput are similar; VM has lower latency while Managed Compute
+  simplifies operations. MI300X has <b>notably poor low-concurrency TTFT</b> (c1 p99 4.0s) — H100 is better for low-load, latency-first cases (→ <a href="#en-c3">C3</a>).
+</div>
+
+<h4>Gemma 4 31B Dense</h4>
+<p style="margin:0 0 6px">Note: 31B Dense saturates quickly at high concurrency on a single H100, so the c64 figures below are <b>already within the saturation zone</b>. The real operating point should be a lower concurrency (~c8).</p>
+<table>
+  <thead><tr><th>Config</th><th>c64 out TPS</th><th>c64 TTFT avg</th><th>c64 ITL avg</th><th>Stable operating point</th><th>$/1M out (c64)</th><th>Interpretation</th></tr></thead>
+  <tbody>
+    <tr><td><b>MC-H100</b></td><td>352</td><td>20.4s</td><td>30.71ms</td><td>~c8 (spikes from c16)</td><td>$6.24</td><td>High-concurrency saturation</td></tr>
+    <tr><td><b>MC-MI300X</b></td><td>1,052</td><td>3.18s</td><td>49.30ms</td><td>Scales to c64</td><td>$2.09</td><td>Throughput/TTFT advantage</td></tr>
+    <tr><td><b>VM-H100</b></td><td>532</td><td>26.4s</td><td>36.73ms</td><td>~c8 (same saturation)</td><td>$6.42</td><td>Higher throughput than MC-H100</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <b>Takeaway</b>
+  31B Dense is heavily burdened at high concurrency on a single H100. Even on the same 1024/512 workload, MI300X offers a more stable operating point.
+</div>
+<p style="margin:10px 0 4px"><b>Looking at c64 alone is misleading — MC-H100 is already past saturation.</b> The data below shows where it collapses.</p>
+<table>
+  <thead><tr><th>31B MC-H100</th><th>c8</th><th>c16</th><th>c32</th><th>c64</th></tr></thead>
+  <tbody>
+    <tr><td><b>out_tok/s</b></td><td>266</td><td>397 (peak)</td><td>341</td><td>352</td></tr>
+    <tr><td><b>TTFT avg</b></td><td>0.6s</td><td>3.9s</td><td>13.0s</td><td>20.4s</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/1M out is computed at the same concurrency (c64). Since 31B/H100 is in saturation, cost at its real operating point (~c8) differs.</p>
+
+<h3 id="en-c3">C3. H100 vs MI300X selection criteria</h3>
+<p>The choice comes down to two axes — <b>model size</b> and <b>context length</b>. First find which cell your workload falls into.</p>
+<table>
+  <thead><tr><th style="width:28%"></th><th>short context (1k class)</th><th>long context (10k+)</th></tr></thead>
+  <tbody>
+    <tr><td><b>MoE · small/mid<br><small>(e.g. 26B A4B)</small></b></td><td>H100</td><td>H100 → MI300X as load grows</td></tr>
+    <tr><td><b>Dense · large<br><small>(e.g. 31B)</small></b></td><td>H100 or MI300X</td><td><b>MI300X</b></td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">If response latency (TTFT) at low load/low concurrency is the top priority, choose H100 — MI300X lags on low-concurrency TTFT (see <a href="#en-c2">C2</a>).</p>
+
+<div class="tip">
+  <b>Default to H100, switch on triggers</b>
+  <b>H100</b> is a reasonable starting point for typical short/medium context open-model serving. Consider <b>switching to MI300X</b> if any of the following applies.
+  <ul style="margin:8px 0 0">
+    <li><b>Large Dense models</b> — a single H100 saturates easily at high concurrency (see <a href="#en-c2">C2</a>)</li>
+    <li><b>Long context 10k+</b> — the larger the KV cache, the bigger the 192GB advantage</li>
+    <li><b>High-concurrency batch cost optimization</b> — process more tokens at the same cost (see <a href="#en-c4">C4</a>)</li>
+  </ul>
+  The mechanism is simple — MI300X 192GB → more KV cache/batch headroom → <b>saturation arrives later</b> at high concurrency and long context.
+</div>
+<div class="note">
+  <b>When 2×H100?</b>
+  A scale-up path when you need "single-H100 saturation relief while staying on the NVIDIA stack", or when you must <b>minimize token-streaming latency (ITL)</b>.
+  But the <b>rate is doubled ($15.82/h)</b>, so decide by comparing $/Mtok against MI300X at the same concurrency.
+</div>
+
+<h3 id="en-c4">C4. Sizing reference by workload shape — 31B Dense</h3>
+<p>This benchmark measured a <b>single model, Gemma 4 31B Dense</b>, on H100 (16k) / MI300X (256k) / 2×H100 (256k) across four workload shapes. Below are the batch (Cheapest) economics and low-latency (Fastest) characteristics per shape.</p>
+
+<h4>Table 1 — Cheapest $/Mtok (batch / high utilization, lower is better)</h4>
+<table>
+  <thead><tr><th>Workload shape</th><th>H100 (16k)</th><th>MI300X (256k)</th><th>2×H100 (256k)</th><th>Observation</th></tr></thead>
+  <tbody>
+    <tr><td>10k · 2k-in / 8k-out <small>(long output)</small></td><td>4.086</td><td><b>0.135</b></td><td>5.785</td><td>MI300X ~30× lower</td></tr>
+    <tr><td>10k · 8k-in / 2k-out <small>(long input)</small></td><td>2.727</td><td><b>0.309</b></td><td>3.310</td><td>MI300X ~9× lower</td></tr>
+    <tr><td>1k · 200-in / 800-out</td><td>1.545</td><td><b>0.647</b></td><td>0.713</td><td>MI300X ≈ 2×H100</td></tr>
+    <tr><td>1k · 800-in / 200-out</td><td>1.080</td><td><b>0.446</b></td><td>1.394</td><td>MI300X lowest</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/Mtok is total (input+output) basis. It may change with pricing assumptions, so cross-check against the <a href="#en-c1">comparison groups</a> rates.</p>
+<div class="tip">
+  <b>Takeaway</b>
+  The longer the context (10k), the more the MI300X 192GB KV-cache advantage translates into cost — the gap is largest on long output (2k-in/8k-out, ~30×).
+  On short 1k shapes the difference between MI300X, 2×H100, and H100 narrows.
+</div>
+
+<h4>Table 2 — Fastest ITL (token streaming latency, lower is faster)</h4>
+<table>
+  <thead><tr><th>Workload shape</th><th>H100 (16k)</th><th>MI300X (256k)</th><th>2×H100 (256k)</th><th>Observation</th></tr></thead>
+  <tbody>
+    <tr><td>1k · 200-in / 800-out</td><td>0.026</td><td>0.018</td><td><b>0.014</b></td><td>2×H100 lowest ITL</td></tr>
+    <tr><td>1k · 800-in / 200-out</td><td>0.025</td><td>0.018</td><td><b>0.014</b></td><td>2×H100 lowest ITL</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>Two axes</b>
+  The answer depends on your goal. To <b>process more tokens at the same cost</b>, MI300X is the better choice;
+  if your top priority is the <b>response speed users feel (how fast tokens stream out, ITL)</b>, 2×H100 is the fastest.
+</div>
+<div class="tip">
+  <b>Sizing formula</b>
+  <span class="mono">instances needed = target TPS ÷ (per-instance out_tok/s within SLO)</span> — converts directly from the C2 stable operating point and <a href="#en-partD">Part D</a> cost.
+</div>
+
+<h3 id="en-c5">C5. Operating-point selection: Cheapest / Blended / Fastest</h3>
+<p>Operating points fall into <b>Cheapest / Blended / Fastest</b> per shape. For the recommended 31B Dense configuration, <b>MI300X (256k)</b>, the benchmark data points are as follows.</p>
+<h4>Highlights per token config — Gemma 4 31B Dense · MI300X (256k)</h4>
+<div style="overflow-x:auto">
+<table>
+  <thead>
+    <tr><th rowspan="2">Token config</th><th colspan="4">Cheapest</th><th colspan="4">Blended</th><th colspan="4">Fastest</th></tr>
+    <tr>
+      <th>$/Mtok</th><th>conc</th><th>TPS</th><th>TTFT(s)</th>
+      <th>$/Mtok</th><th>conc</th><th>TPS</th><th>TTFT(s)</th>
+      <th>$/Mtok</th><th>conc</th><th>TPS</th><th>TTFT(s)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>10k · 2k-in/8k-out</td><td>0.135</td><td>128</td><td>16,242</td><td>19.55</td><td>0.627</td><td>8</td><td>3,502</td><td>1.15</td><td>2.872</td><td>1</td><td>765</td><td>0.87</td></tr>
+    <tr><td>10k · 8k-in/2k-out</td><td>0.309</td><td>64</td><td>7,108</td><td>35.92</td><td>0.963</td><td>8</td><td>2,281</td><td>4.21</td><td>3.834</td><td>1</td><td>573</td><td>1.88</td></tr>
+    <tr><td>1k · 200-in/800-out</td><td>0.647</td><td>128</td><td>3,397</td><td>1.27</td><td>2.385</td><td>16</td><td>921</td><td>0.40</td><td>22.239</td><td>1</td><td>99</td><td>0.78</td></tr>
+    <tr><td>1k · 800-in/200-out</td><td>0.446</td><td>128</td><td>4,925</td><td>5.69</td><td>1.615</td><td>8</td><td>1,360</td><td>0.71</td><td>9.238</td><td>1</td><td>238</td><td>0.55</td></tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/Mtok is total (input+output) basis · Cheapest = min $/Mtok · Blended = Pareto-knee (cost-latency balance) · Fastest = min e2e latency.</p>
+<div class="note">
+  <b>Reading</b>
+  Even within the same shape, $/Mtok between Fastest and Cheapest can differ by <b>30× or more</b> (1k·200-in/800-out: $22.24 → $0.65).
+  So <b>fix the SLO (TTFT·ITL) first, then choose the operating point</b>.
+</div>
+
 <!-- ============================ PART D ============================ -->
 <h2 id="en-partD">Part D · Economics and decisions</h2>
 
@@ -1677,6 +1786,7 @@ deployment = poller.result()</pre>
     <tr><td><b>A100</b></td><td>80 GB</td><td>Global Managed Compute</td><td style="text-align:right"><b>$3.95</b> / accelerator-hour</td></tr>
     <tr><td><b>H100</b></td><td>80 GB</td><td>Global Managed Compute</td><td style="text-align:right"><b>$7.91</b> / accelerator-hour</td></tr>
     <tr><td><b>MI300X</b></td><td><b>192 GB</b></td><td>Global Managed Compute</td><td style="text-align:right"><b>$7.91</b> / accelerator-hour</td></tr>
+    <tr><td><b>H200</b></td><td>141 GB</td><td>Global Managed Compute</td><td style="text-align:right"><b>$9.10</b> / accelerator-hour</td></tr>
   </tbody>
 </table>
 <div class="tip">
@@ -1689,7 +1799,7 @@ deployment = poller.result()</pre>
 <div class="note">
   <b>Additional discounts</b>
   Azure Consumption Discount (ACD) applies. Commerce Reservations (reservation discounts) are on the roadmap. <span class="tag roadmap">Roadmap</span>
-  The rates above are 2026-08 retail; query the Azure Retail Prices API for the latest values (→ <a href="#en-refs">References</a>).
+  The rates above are per the <a href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/" target="_blank" rel="noopener">official Foundry Models pricing page</a> (verified 2026-10-07).
 </div>
 
 <h4>Example hourly cost by template shape</h4>
@@ -1705,7 +1815,7 @@ deployment = poller.result()</pre>
 </table>
 
 <h3 id="en-d2">D2. Scenario comparison table</h3>
-<p>Plug measured benchmark values into the table below to complete a per-customer comparison. <b>The figures are placeholders</b> and must be replaced with measured results.</p>
+<p><span>Use the <b>Part C benchmark results</b> to complete a per-customer comparison in the table below. <b>The rows are a template</b>, so replace them with your customer workload's measured results.</span></p>
 <table>
   <thead><tr>
     <th>Item</th><th>Current IaaS VM</th><th>Managed Compute (H100)</th><th>Managed Compute (MI300X)</th>
@@ -1716,9 +1826,10 @@ deployment = poller.result()</pre>
     <tr><td>Operations labor</td><td>K8s · runtime · patching · router (FTE)</td><td>—</td><td>—</td></tr>
     <tr><td>Day-0 model adoption</td><td>Days to weeks (porting project)</td><td>Instant from catalog</td><td>Instant from catalog</td></tr>
     <tr><td>Scaling lead time</td><td>Quota + adding nodes</td><td>Change instance count</td><td>Change instance count</td></tr>
-    <tr><td><b>$ / 1M output tokens</b></td><td>Measurement needed</td><td>Measurement needed</td><td>Measurement needed</td></tr>
+    <tr><td><b>$ / 1M output tokens</b><br><small>Gemma 31B example</small></td><td>$6.42</td><td>$6.24</td><td><b>$2.09</b></td></tr>
   </tbody>
 </table>
+<p style="font-size:12px;color:var(--cp-text-muted);margin:4px 0 0">$/1M output tokens is computed from <a href="#en-c2">C2</a> Gemma 4 31B Dense · c64 (IaaS VM = VM-H100). Re-measure with your actual model and operating point for your workload.</p>
 <div class="warn">
   <b>What you must always include in the comparison</b>
   When comparing against on-prem/self-operated, comparing only GPU hardware price captures just half the real cost. Also account for <b>idle GPU cost, operations FTE, patching · CVE effort, the cost of building routing · observability, and the opportunity cost of scaling lead time</b>.
@@ -1740,7 +1851,7 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <ul style="margin:6px 0 0">
     <li>Use <b>throughput at a fixed SLO</b>. The valid figure is the TPS at the maximum concurrency that still satisfies TTFT p95 &lt; target. Maximum throughput measured without an SLO does not reproduce in production.</li>
     <li>Match the input/output token ratio to real traffic. Prefill-heavy RAG and decode-heavy chat produce very different results.</li>
-    <li>In multi-turn scenarios, <code>ContextTokensCacheMatchRate</code> rises, so recompute using <b>effective throughput that includes the cache effect</b>.</li>
+    <li>In multi-turn scenarios, prefix-cache efficiency rises, so recompute using <b>effective throughput that includes the cache effect</b> (check the relevant metric ID in Azure Monitor — see B5).</li>
   </ul>
 </div>
 
@@ -1748,8 +1859,8 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <table>
   <thead><tr><th style="width:14%">Timeframe</th><th>Details</th></tr></thead>
   <tbody>
-    <tr><td><span class="tag ok">Now</span></td><td>Base catalog models · private networking · caching + affinity routing · default quota 8/SKU · Global Managed Compute</td></tr>
-    <tr><td><span class="tag roadmap">Next</span></td><td>Data Zone Managed Compute · Capacity Reservations · <b>Autoscaling</b> · <b>H200 accelerator</b></td></tr>
+    <tr><td><span class="tag ok">Now</span></td><td>Base catalog models · private networking · caching + affinity routing · default quota 8/SKU · Global Managed Compute · H200 accelerator available</td></tr>
+    <tr><td><span class="tag roadmap">Next</span></td><td>Data Zone Managed Compute · Capacity Reservations · <b>Autoscaling</b></td></tr>
     <tr><td><span class="tag roadmap">Ignite 2026</span></td><td>GA planned (target before Ignite 2026)</td></tr>
     <tr><td><span class="tag roadmap">Expand</span></td><td>Full-weight BYOW (bring your own weights) · LoRA adapters · Commerce Reservations</td></tr>
   </tbody>
@@ -1757,26 +1868,26 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <div class="warn">
   <b>Current constraints — disclose in advance</b>
   <ul style="margin:6px 0 0">
-    <li><b>Public Preview</b> — No SLA is provided and it is not yet recommended for production workloads. Always state this clearly when proposing to customers.</li>
+    <li><b>Public Preview</b> — No SLA is provided and it is not yet recommended for production workloads. Confirm this before any production adoption.</li>
     <li><b>No content filtering applied</b> — Azure AI Content Safety filters are not included in the Managed Compute data path. If request/response filtering is required, the application must call the Content Safety API directly.</li>
     <li><b>No autoscaling</b> — You currently have to <b>adjust the model instance count manually</b>. Automatic scale-out and scale-in based on traffic is <b>on the roadmap</b> but not available yet, so size for peak or drive scaling from external automation.</li>
-    <li><b>H200 not available yet</b> — The selectable accelerators today are A100 · H100 · MI300X. <b>H200 (<code>H200_141GB</code>) is coming soon</b> (see <a href="#en-b5">B5 quota</a>).</li>
+    <li><b>Accelerator options</b> — The selectable accelerators today are A100 · H100 · MI300X · <b>H200 (<code>H200_141GB</code>, $9.10/GPU-h)</b> (see <a href="#en-a5">A5 quota</a>).</li>
     <li><b>Custom weights (BYOW) not yet supported</b> — If you need to serve a fine-tuned model, you must run IaaS in parallel until the roadmap date.</li>
     <li><b>Data residency is Global</b> — If you have a requirement to confine processing within a data zone, you must wait for Data Zone GA.</li>
-    <li><b>Default quota 8/SKU</b> — Large deployments require a <a href="#en-b5">quota increase request in advance</a>.</li>
+    <li><b>Default quota 8/SKU</b> — Large deployments require a <a href="#en-a5">quota increase request in advance</a>.</li>
     <li>Pricing, reserved-capacity, and commitment-discount policies are changing during the preview. Roadmap plans and timing may also change.</li>
   </ul>
 </div>
 
 <h4>Reference case</h4>
 <div class="card">
-  <p style="margin:0 0 6px"><span class="eyebrow">Customer proof</span></p>
+  <p style="margin:0 0 6px"><span class="eyebrow">Reference</span></p>
   <div class="grid g3" style="margin:10px 0">
     <div class="stat"><div class="n">~1T</div><div class="l">Tokens processed for OTel2.0</div></div>
     <div class="stat"><div class="n">~530</div><div class="l">GPUs via Managed Compute</div></div>
     <div class="stat"><div class="n">430</div><div class="l">AMD Instinct MI300X GPUs</div></div>
   </div>
-  <p style="margin:6px 0 0;font-size:14px">AT&amp;T generated OTel2.0 training data with Phi-4 on Managed Compute, <b>saving tens of millions of dollars</b> compared with frontier models. MI300X makes up the majority of the total GPUs.</p>
+  <p style="margin:6px 0 0;font-size:14px">Company A generated OTel2.0 training data with Phi-4 on Managed Compute, <b>saving tens of millions of dollars</b> compared with frontier models. MI300X makes up the majority of the total GPUs.</p>
 </div>
 
 <!-- ============================ REFERENCES ============================ -->
@@ -1788,23 +1899,16 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <thead><tr><th style="width:34%">Document</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute in Microsoft Foundry</a></td><td><b>The most important document.</b> A complete overview of model instances, deployment templates, accelerator families, runtime, endpoint routes, scaling, billing · quota, RBAC, and constraints</td></tr>
-    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed?tabs=openai-entra&amp;pivots=python-sdk" target="_blank" rel="noopener">Deploy open-source models with managed compute</a></td><td>Portal · Python SDK deployment, inference, scaling, monitoring, troubleshooting — <b>the primary reference for Part C</b></td></tr>
-    <tr><td><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/model-catalog-overview" target="_blank" rel="noopener">Model catalog overview</a></td><td>Catalog structure, filters, model cards, licenses — <b>C1 Steps 1–2</b></td></tr>
-    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/quota" target="_blank" rel="noopener">Manage and increase quotas</a></td><td>Procedures for checking quotas and requesting increases — <b>B5</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed?tabs=openai-entra&amp;pivots=python-sdk" target="_blank" rel="noopener">Deploy open-source models with managed compute</a></td><td>Portal · Python SDK deployment, inference, scaling, monitoring, troubleshooting — <b>the primary reference for Part B</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview" target="_blank" rel="noopener">Microsoft Foundry Models overview</a></td><td>Catalog structure, filters, model cards, licenses — <b>B1 Steps 1–2</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/quota" target="_blank" rel="noopener">Manage and increase quotas</a></td><td>Procedures for checking quotas and requesting increases — <b>A5</b></td></tr>
     <tr><td><a href="https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices" target="_blank" rel="noopener">Azure Retail Prices API</a></td><td>Query the latest accelerator-hour rates — <b>D1 rate refresh</b></td></tr>
   </tbody>
 </table>
 
-<div class="note">
-  <b>Model request process</b>
-  ① <b>REQUEST</b> — Submit model ID · version, use case · modality, expected scale · region, and accelerator preference →
-  ② <b>CURATE</b> — Review customer demand, license · security, architecture support, and template · accelerator options →
-  ③ <b>PUBLISH</b> — Publish verified weights, a signed runtime image, compatible templates, and model card · license metadata
-</div>
-
 <footer>
-  <p><b>Foundry Managed Compute Migration Guide</b> — Part A / B / C / D · v2.0 <span class="tag draft">Draft</span> · Last updated 2026-08-25</p>
-  <p>Based on the Foundry Managed Compute LevelUp materials (2026-08-24) and official Microsoft Learn documentation. Managed Compute is in <b>Public Preview</b>, and pricing, quota, and roadmap information may change. Please re-verify against the latest official documentation and Azure Pricing before presenting to customers.</p>
+  <p><b>Foundry Managed Compute Migration Guide</b> — Part A / B / C / D · v3.0 · Last updated 2026-10-07</p>
+  <p>Based on official Microsoft Learn documentation. Managed Compute is in <b>Public Preview</b>, and pricing, quota, and roadmap information may change, so please re-verify against the latest official documentation and Azure Pricing.</p>
 </footer>
 </main>
 </div>
