@@ -1366,17 +1366,6 @@ curl -sS "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/c
   -d '{"model":"&lt;DEPLOYMENT&gt;","messages":[{"role":"user","content":"Say hello."}],"max_tokens":256,"reasoning_effort":"none"}' \
   | jq '.choices[0] | {finish_reason, content: .message.content}'   <span class="cm"># finish_reason: stop</span></pre>
 <p><b>샘플:</b> <a href="assets/byow/smoke_test.py" target="_blank" rel="noopener"><code>smoke_test.py</code></a>(streaming TTFT · 전체 시간 · chunk/s, <code>--thinking</code> 지원) · <a href="assets/byow/run_eval.py" target="_blank" rel="noopener"><code>run_eval.py</code></a> + <a href="assets/byow/prompts.sample.json" target="_blank" rel="noopener"><code>prompts.sample.json</code></a>(behavior eval, COMPLIED/REFUSED/FILTERED/ERROR 분류). 관찰값(1 instance, 4×MI300X, thinking OFF, 출력 약 1K token): TTFT 약 2초, p50/p90 약 8.8/14초, 약 80 token/s.</p>
-<div class="warn">
-  <b>Content filtering — Microsoft 확인 필요</b>
-  공개 문서(<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#limitations" target="_blank" rel="noopener">Managed compute 개요 — Limitations</a>)에는 Content Safety 필터가 Managed Compute 데이터 경로에 없다고 되어 있지만, BYOW 배포(Korea Central) 재현 테스트에서는 출력 필터가 적용되었습니다.
-  <ul style="margin:6px 0">
-  <li><b>두 route 모두 적용:</b> 36건 중 8건이 HTTP 200 + <code>finish_reason: "content_filter"</code>로 끊김(<code>/openai/v1</code> 4/18, <code>/managed-deployments</code> 4/18). 모든 응답 헤더에 <code>x-ms-rai-invoked: true</code>.</li>
-  <li><b>원인:</b> 마지막 SSE chunk의 <code>content_filter_results.error = "Response content blocked by label 'MultiSeverity_ViolenceScore'."</code> — 폭력 점수 기반 출력 필터. 범죄 스릴러 · 전쟁 묘사 · 역사 서술 등 정상 요청도 차단됨.</li>
-  <li><b>비결정적:</b> 끊김은 모두 답변 단계에서 발생(추론 단계 0건). 같은 요청도 매번 결과가 다르며, thinking ON/OFF는 영향이 거의 없음(3/18 vs 5/18).</li>
-  <li><b>변경 불가:</b> 커스텀 RAI policy는 생성되지만 배포에 연결할 수 없음 — <code>managedComputeDeployments</code>는 <code>raiPolicyName</code>을 받지 않고 PATCH 시 <code>InvalidRequestContent</code>.</li>
-</ul>Client는 <code>content_filter</code>를 명시적으로 처리하고(부분 응답 폐기 · 재시도 · 사용자 안내), 필터 설정 · 해제 가능 여부는 <b>Microsoft에 확인</b>하세요(→ <a href="#d4">D4</a>).
-</div>
-
 <h3 id="appA-7">A.7 정리 · 트러블슈팅</h3>
 <pre>az rest --method delete --url $url                          <span class="cm"># 1) 배포 삭제 (과금 중지)</span>
 az group delete --name &lt;STAGING_RG&gt; --yes --no-wait        <span class="cm"># 2) 스테이징 VM 삭제</span>
@@ -2469,17 +2458,6 @@ curl -sS "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/c
   -d '{"model":"&lt;DEPLOYMENT&gt;","messages":[{"role":"user","content":"Say hello."}],"max_tokens":256,"reasoning_effort":"none"}' \
   | jq '.choices[0] | {finish_reason, content: .message.content}'   <span class="cm"># finish_reason: stop</span></pre>
 <p><b>Samples:</b> <a href="assets/byow/smoke_test.py" target="_blank" rel="noopener"><code>smoke_test.py</code></a> (streaming TTFT · total time · chunks/s, supports <code>--thinking</code>) · <a href="assets/byow/run_eval.py" target="_blank" rel="noopener"><code>run_eval.py</code></a> + <a href="assets/byow/prompts.sample.json" target="_blank" rel="noopener"><code>prompts.sample.json</code></a> (behavior eval, classified COMPLIED/REFUSED/FILTERED/ERROR). Observed (1 instance, 4×MI300X, thinking OFF, ~1K output tokens): TTFT ~2 s, p50/p90 ~8.8/14 s, ~80 tokens/s.</p>
-<div class="warn">
-  <b>Content filtering — confirm with Microsoft</b>
-  Public docs (<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#limitations" target="_blank" rel="noopener">Managed compute overview — Limitations</a>) say Content Safety filters are not in the Managed Compute data path, but a repro on a BYOW deployment (Korea Central) showed an output filter being applied.
-  <ul style="margin:6px 0">
-  <li><b>Applies on both routes:</b> 8 of 36 responses were cut with HTTP 200 + <code>finish_reason: "content_filter"</code> (<code>/openai/v1</code> 4/18, <code>/managed-deployments</code> 4/18). Every response carried <code>x-ms-rai-invoked: true</code>.</li>
-  <li><b>Cause:</b> the final SSE chunk had <code>content_filter_results.error = "Response content blocked by label 'MultiSeverity_ViolenceScore'."</code> — a violence-score output filter. Legitimate requests (crime thriller, war fiction, historical facts) were also cut.</li>
-  <li><b>Non-deterministic:</b> all cutoffs happened in the answer phase (none during reasoning). The same request varies run to run; thinking ON/OFF made little difference (3/18 vs 5/18).</li>
-  <li><b>Cannot be changed:</b> a custom RAI policy can be created but not attached — <code>managedComputeDeployments</code> does not accept <code>raiPolicyName</code> (PATCH returns <code>InvalidRequestContent</code>).</li>
-</ul>Handle <code>content_filter</code> explicitly in the client (discard the partial answer, retry, or inform the user), and <b>confirm with Microsoft</b> whether the filter can be configured or disabled (→ <a href="#en-d4">D4</a>).
-</div>
-
 <h3 id="en-appA-7">A.7 Clean up · troubleshooting</h3>
 <pre>az rest --method delete --url $url                          <span class="cm"># 1) delete deployment (stops billing)</span>
 az group delete --name &lt;STAGING_RG&gt; --yes --no-wait        <span class="cm"># 2) delete staging VM</span>
