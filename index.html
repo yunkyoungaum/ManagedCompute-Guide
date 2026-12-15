@@ -1209,11 +1209,10 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <b>현재 제약 사항 — 사전 고지 필요</b>
   <ul style="margin:6px 0 0">
     <li><span class="chg-red"><b>코어 서비스는 GA</b>이며, 일부 기능(예: Multi-LoRA, BYOW)은 Preview 상태입니다. 기능별 상태를 분리해 안내하세요.</span></li>
-    <li><b>콘텐츠 필터링(공식 문서 기준 미적용)</b> — 문서상 Azure AI Content Safety 필터는 Managed Compute 데이터 경로에 포함되지 않으므로, 요청/응답 필터링이 필요하면 애플리케이션에서 Content Safety API를 직접 호출해야 합니다. 단, <b>BYOW 배포에서는 실제로 출력 필터가 관찰</b>되었습니다(아래 BYOW 항목 참조).</li>
+    <li><b>콘텐츠 필터링 미적용</b> — Azure AI Content Safety 필터가 Managed Compute 데이터 경로에 포함되어 있지 않습니다. 요청/응답 필터링이 필요하면 애플리케이션에서 Content Safety API를 직접 호출해야 합니다.</li>
     <li><span class="chg-red"><b>오토스케일링</b>은 고객 테넌트 가용성 확인이 필요합니다. 미가용 시 인스턴스 수 수동 조정/외부 자동화를 사용하세요.</span></li>
     <li><b>가속기 선택지</b> — 현재 선택 가능한 가속기는 A100 · H100 · MI300X · <b>H200(<code>H200_141GB</code>, $9.10/GPU-h)</b>입니다(<a href="#a5">A5 쿼터</a>).</li>
     <li><span class="chg-red"><b>BYOW</b>는 Public Preview이며, 공개 문서는 곧 게시될 예정입니다. 적용 대상/용량/템플릿 호환성을 사전 확인하세요.</span></li>
-    <li><b>BYOW 관찰 동작</b>(→ <a href="#b3">B3</a>, <a href="#appA">Appendix A</a>) — 문서상 Content Safety는 Managed Compute 데이터 경로에 없지만 <code>/openai/v1</code>와 <code>/managed-deployments</code> <b>두 route 모두</b>에서 폭력 점수 출력 필터(<code>MultiSeverity_ViolenceScore</code>)로 <code>finish_reason=content_filter</code>가 관찰되었고(재현 36건 중 8건), 커스텀 RAI policy는 연결할 수 없었습니다(<code>managedComputeDeployments</code>가 <code>raiPolicyName</code> 미지원). <b>Microsoft에 확인</b>이 필요합니다.</li>
     <li><span class="chg-red"><b>Data Zone</b>은 US/EU 옵션이 제공되며, 지역·규제 요건에 맞는 배포 스코프를 사전에 확정하세요.</span></li>
     <li><b>기본 쿼터 8/SKU</b> — 대규모 배포는 <a href="#a5">사전 쿼터 상향 요청</a>이 필수입니다.</li>
     <li><span class="chg-red">가격·할인·용량 정책은 상시 업데이트될 수 있으므로 항상 확인이 필요합니다.</span></li>
@@ -1273,7 +1272,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <li><div class="num">2</div><div class="t">스테이징</div><div class="d">같은 region VM<br>HF 다운로드</div><span class="time">~30분</span></li>
   <li><div class="num">3</div><div class="t">등록</div><div class="d">azd ai models<br>DataOnly 확인</div><span class="time">~5분</span></li>
   <li class="hl"><div class="num">4</div><div class="t">배포</div><div class="d">Portal / ARM<br>Creating 대기</div><span class="time">~2시간 40분</span></li>
-  <li><div class="num">5</div><div class="t">호출 · 테스트</div><div class="d">smoke · eval<br>content_filter 처리</div><span class="time">~30분</span></li>
+  <li><div class="num">5</div><div class="t">호출 · 테스트</div><div class="d">smoke · eval<br>성능 확인</div><span class="time">~30분</span></li>
   <li><div class="num">6</div><div class="t">정리</div><div class="d">배포 · VM 삭제<br>과금 중지</div><span class="time">즉시</span></li>
 </ol>
 <p class="pipeline-cap">소요 시간은 약 510 GB 모델 1회 실행 관찰값입니다. 가장 오래 걸리는 단계는 배포 프로비저닝입니다.</p>
@@ -1380,7 +1379,6 @@ azd ai models delete --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "&lt;UNUSABLE_
     <tr><td>Portal에서 배포가 진행되지 않음</td><td>write가 이미 실패 → activity log <code>statusMessage</code> 확인</td></tr>
     <tr><td>호출 시 <code>400 BadRequestForDependentService</code></td><td>프로비저닝 중 → <code>Succeeded</code>까지 대기</td></tr>
     <tr><td>빈 <code>content</code> + <code>finish_reason: "length"</code></td><td>Thinking이 token 소진 → <code>reasoning_effort: "none"</code> 또는 <code>max_tokens</code> 증가</td></tr>
-    <tr><td>HTTP 200인데 <code>finish_reason: "content_filter"</code>로 끊김</td><td>폭력 점수 출력 필터(두 route 공통, 변경 불가) → client에서 처리, Microsoft에 확인</td></tr>
   </tbody>
 </table>
 
@@ -2301,11 +2299,10 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <b>Current constraints — disclose in advance</b>
   <ul style="margin:6px 0 0">
     <li><span class="chg-red"><b>Core service is GA</b>; some extensions (for example Multi-LoRA and BYOW) remain preview features.</span></li>
-    <li><b>Content filtering (not applied per official docs)</b> — Per the docs, Azure AI Content Safety filters are not included in the Managed Compute data path, so if request/response filtering is required, the application must call the Content Safety API directly. However, <b>an output filter was actually observed on a BYOW deployment</b> (see the BYOW item below).</li>
+    <li><b>No content filtering applied</b> — Azure AI Content Safety filters are not included in the Managed Compute data path. If request/response filtering is required, the application must call the Content Safety API directly.</li>
     <li><span class="chg-red"><b>Autoscaling</b> availability may vary by tenant/region; use manual or external scaling control where unavailable.</span></li>
     <li><b>Accelerator options</b> — The selectable accelerators today are A100 · H100 · MI300X · <b>H200 (<code>H200_141GB</code>, $9.10/GPU-h)</b> (see <a href="#en-a5">A5 quota</a>).</li>
     <li><span class="chg-red"><b>BYOW</b> is in public preview, with public documentation coming soon. Confirm target scope, capacity, and template compatibility in advance.</span></li>
-    <li><b>BYOW observed behavior</b> (→ <a href="#en-b3">B3</a>, <a href="#en-appA">Appendix A</a>) — docs say Content Safety is not in the Managed Compute data path, but <code>finish_reason=content_filter</code> from a violence-score output filter (<code>MultiSeverity_ViolenceScore</code>) was observed on <b>both</b> the <code>/openai/v1</code> and <code>/managed-deployments</code> routes (8 of 36 in a repro), and a custom RAI policy could not be attached (<code>managedComputeDeployments</code> does not accept <code>raiPolicyName</code>). <b>Confirm with Microsoft.</b></li>
     <li><span class="chg-red"><b>Data residency</b> includes US/EU Data Zones in addition to Global; confirm scope before deployment.</span></li>
     <li><b>Default quota 8/SKU</b> — Large deployments require a <a href="#en-a5">quota increase request in advance</a>.</li>
     <li><span class="chg-red">Pricing, discount, and capacity policies can change; always re-confirm before customer commitment.</span></li>
@@ -2365,7 +2362,7 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <li><div class="num">2</div><div class="t">Stage</div><div class="d">same-region VM<br>HF download</div><span class="time">~30 min</span></li>
   <li><div class="num">3</div><div class="t">Register</div><div class="d">azd ai models<br>check DataOnly</div><span class="time">~5 min</span></li>
   <li class="hl"><div class="num">4</div><div class="t">Deploy</div><div class="d">Portal / ARM<br>wait on Creating</div><span class="time">~2h 40m</span></li>
-  <li><div class="num">5</div><div class="t">Call · test</div><div class="d">smoke · eval<br>handle content_filter</div><span class="time">~30 min</span></li>
+  <li><div class="num">5</div><div class="t">Call · test</div><div class="d">smoke · eval<br>perf check</div><span class="time">~30 min</span></li>
   <li><div class="num">6</div><div class="t">Clean up</div><div class="d">delete deployment · VM<br>stop billing</div><span class="time">immediate</span></li>
 </ol>
 <p class="pipeline-cap">Durations are observations from one run with a ~510 GB model. Deployment provisioning is by far the longest step.</p>
@@ -2472,7 +2469,6 @@ azd ai models delete --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "&lt;UNUSABLE_
     <tr><td>Portal deployment never progresses</td><td>Write already failed → check activity log <code>statusMessage</code></td></tr>
     <tr><td><code>400 BadRequestForDependentService</code> on call</td><td>Still provisioning → wait for <code>Succeeded</code></td></tr>
     <tr><td>Empty <code>content</code> + <code>finish_reason: "length"</code></td><td>Thinking used all tokens → <code>reasoning_effort: "none"</code> or raise <code>max_tokens</code></td></tr>
-    <tr><td>HTTP 200 but cut with <code>finish_reason: "content_filter"</code></td><td>Violence-score output filter (both routes, not configurable) → handle in the client, confirm with Microsoft</td></tr>
   </tbody>
 </table>
 
