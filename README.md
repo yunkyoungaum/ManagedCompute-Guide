@@ -39,6 +39,7 @@ python3 -m http.server 8000
 .
 ├── index.html   # 한·영 본문, 스타일, 언어 전환 및 목차 스크립트
 └── assets/      # 배포, 쿼터, 모니터링 화면 이미지
+    └── byow/    # Appendix A(BYOW 상세 가이드)용 샘플 스크립트
 ```
 
 `main` 브랜치의 루트가 GitHub Pages로 배포됩니다. 문서와 이미지를 수정해 브랜치에 반영하면 Pages 배포에도 반영됩니다.

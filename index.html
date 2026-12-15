@@ -280,12 +280,13 @@ body[data-lang="en"] .lang-ko{display:none}
     <a class="lvl1" href="#partB">Part B · 전환 실습</a>
     <a class="lvl2" href="#b1">B1. 배포 5단계</a>
     <a class="lvl2" href="#b2">B2. 커스텀 모델 요청 경로</a>
-    <a class="lvl2" href="#b3">B3. 코드 전환</a>
-    <a class="lvl2" href="#b4">B4. 네트워크 · 인증 · 권한</a>
-    <a class="lvl2" href="#b5">B5. 모니터링</a>
-    <a class="lvl2" href="#b6">B6. 스케일아웃과 캐시</a>
-    <a class="lvl2" href="#b7">B7. 전환 체크리스트</a>
-    <a class="lvl2" href="#b8">B8. Agent 통합 운영 플레이북 (Agent Integration Playbook)</a>
+    <a class="lvl2" href="#b3">B3. BYOW — 자체 가중치 가져오기</a>
+    <a class="lvl2" href="#b4">B4. 코드 전환</a>
+    <a class="lvl2" href="#b5">B5. 네트워크 · 인증 · 권한</a>
+    <a class="lvl2" href="#b6">B6. 모니터링</a>
+    <a class="lvl2" href="#b7">B7. 스케일아웃과 캐시</a>
+    <a class="lvl2" href="#b8">B8. 전환 체크리스트</a>
+    <a class="lvl2" href="#b9">B9. Agent 통합 운영 플레이북 (Agent Integration Playbook)</a>
     <a class="lvl1" href="#partC">Part C · 벤치마크 선택 기준</a>
     <a class="lvl2" href="#c1">C1. 테스트 범위·해석 기준</a>
     <a class="lvl2" href="#c2">C2. Sample workload 검증</a>
@@ -298,6 +299,17 @@ body[data-lang="en"] .lang-ko{display:none}
     <a class="lvl2" href="#d3">D3. $ / 1M 토큰</a>
     <a class="lvl2" href="#d4">D4. GA 이후 제약·Preview 범위</a>
     <a class="lvl1" href="#refs">참고 문서</a>
+    <a class="lvl1" href="#appA">Appendix A · BYOW 상세 가이드</a>
+    <a class="lvl2" href="#appA-1">A.1 개요</a>
+    <a class="lvl2" href="#appA-2">A.2 사전 준비</a>
+    <a class="lvl2" href="#appA-3">A.3 Step 1 · 가중치 준비</a>
+    <a class="lvl2" href="#appA-4">A.4 Step 2 · VM 스테이징</a>
+    <a class="lvl2" href="#appA-5">A.5 Step 3 · 모델 등록</a>
+    <a class="lvl2" href="#appA-6">A.6 Step 4 · 배포</a>
+    <a class="lvl2" href="#appA-7">A.7 Step 5 · 호출·테스트</a>
+    <a class="lvl2" href="#appA-8">A.8 Step 6 · 정리·비용</a>
+    <a class="lvl2" href="#appA-9">A.9 트러블슈팅</a>
+    <a class="lvl2" href="#appA-10">A.10 문서·샘플</a>
   </nav>
 </aside>
 
@@ -313,7 +325,7 @@ body[data-lang="en"] .lang-ko{display:none}
 
   <div class="note">
     <b>이 문서를 읽는 순서</b>
-    의사결정자 <b>A3 → C3 → C5 → D1</b> · 플랫폼 엔지니어 <b>A4 → A5 → B3 → B7</b> · 성능 검증 <b>C1 → C2 → C4 → D3</b><br>
+    의사결정자 <b>A3 → C3 → C5 → D1</b> · 플랫폼 엔지니어 <b>A4 → A5 → B4 → B8</b> · 성능 검증 <b>C1 → C2 → C4 → D3</b><br>
     <span class="chg-red">가격·쿼터·기능 상태는 <span class="tag ghost">2026-12 기준</span>이며 계약 전 최신 공식 문서와 포털 값으로 재확인이 필요합니다.</span>
   </div>
 
@@ -397,7 +409,7 @@ body[data-lang="en"] .lang-ko{display:none}
     <tr><td>Prometheus + Grafana 자체 구축</td><td>Azure Monitor 메트릭 무설정 수집</td><td>TTFT/TBT/TPS 기본 제공</td></tr>
     <tr><td>베이스 이미지 CVE 대응 · 재배포</td><td>플랫폼이 롤아웃 (엔드포인트 무중단)</td><td>고객 재배포 불필요</td></tr>
     <tr><td>Azure <b>VM 쿼터</b> (vCPU 기준)</td><td>Foundry <b>가속기 쿼터</b> (별도 풀)</td><td>→ <a href="#a5">A5 쿼터</a></td></tr>
-    <tr><td>모델 가중치 직접 다운로드 · 스캔 · 검증</td><td>사전 스테이징된 검증 가중치</td><td>HF Hub 아웃바운드 의존 없음</td></tr>
+    <tr><td>모델 가중치 직접 다운로드 · 스캔 · 검증</td><td>사전 스테이징된 검증 가중치</td><td>HF Hub 아웃바운드 의존 없음<br>BYOW는 고객이 직접 업로드 (→ <a href="#b3">B3</a>)</td></tr>
   </tbody>
 </table>
 <p style="font-size:13px;margin:8px 0 0">최신 업데이트(2026-09): Managed Compute 런타임은 vLLM·SGLang 외에 <b>TensorRT-LLM · NVIDIA NIM · Text Embeddings Inference(TEI) · llama.cpp</b>까지 확장되었고, 모두 Microsoft가 서명·스캔하며 <b>라이브 배포의 CVE 패치를 무중단으로 롤아웃</b>합니다(<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#model-runtimes" target="_blank" rel="noopener">공식 문서</a>).</p>
@@ -494,7 +506,7 @@ body[data-lang="en"] .lang-ko{display:none}
 <table>
   <thead><tr><th>레이어</th><th>고정/결정 항목</th><th>운영 시 점검 포인트</th></tr></thead>
   <tbody>
-    <tr><td class="chg-red"><b>Model asset</b></td><td class="chg-red">모델 ID + 버전(레지스트리 자산)</td><td class="chg-red">라이선스/모달리티/태스크 적합성</td></tr>
+    <tr><td class="chg-red"><b>Model asset</b></td><td class="chg-red">모델 ID + 버전(레지스트리 자산)<br>커스텀(BYOW) 모델 ID: <code>azureai://accounts/&lt;account&gt;/projects/&lt;project&gt;/models/&lt;name&gt;/versions/&lt;v&gt;</code></td><td class="chg-red">라이선스/모달리티/태스크 적합성</td></tr>
     <tr><td class="chg-red"><b>Deployment template</b></td><td class="chg-red">컨텍스트 길이, 파서, 동시성, 프로브, scoring path</td><td class="chg-red">SLO와 비용을 함께 만족하는 템플릿 선택</td></tr>
     <tr><td class="chg-red"><b>Runtime environment</b></td><td class="chg-red">vLLM·SGLang·TRT-LLM·NIM·TEI·llama.cpp 등 버전 고정 런타임</td><td class="chg-red">기능 요구(툴/추론/임베딩)와 런타임 적합성</td></tr>
     <tr><td class="chg-red"><b>Accelerator map</b></td><td class="chg-red">가속기 타입 + 인스턴스당 GPU 수(과금 단위)</td><td class="chg-red">쿼터/가격/메모리 헤드룸 확인</td></tr>
@@ -505,7 +517,7 @@ body[data-lang="en"] .lang-ko{display:none}
 <h2 id="partB">Part B · 전환 실습</h2>
 
 <h3 id="b1">B1. 배포 5단계 — 카탈로그에서 엔드포인트까지</h3>
-<p>포털, Python SDK, REST 모두 <b>동일한 모델 · 템플릿 · 가속기 · 용량 값</b>을 사용합니다. 일반적인 프로비저닝 시간은 10–15분입니다.</p>
+<p>포털, Python SDK, REST 모두 <b>동일한 모델 · 템플릿 · 가속기 · 용량 값</b>을 사용합니다. 일반적인 프로비저닝 시간은 10–15분입니다(BYOW 대형 모델은 ~2–3시간 관측 → <a href="#b3">B3</a>).</p>
 <ol class="steps">
   <li><h3>Discover</h3><p>모델 카탈로그에서 <b>Deployment option = Managed compute</b>로 필터하고 <b>Available in my project</b>로 가용성을 확인합니다.</p></li>
   <li><h3>Select model</h3><p>모델 카드에서 <b>버전이 명시된 레지스트리 자산 ID</b>, 업스트림 <b>라이선스</b>, 지원 태스크를 검토합니다. 라이선스 조건이 그대로 노출되어 법무 검토에 바로 쓸 수 있습니다.</p></li>
@@ -542,7 +554,7 @@ body[data-lang="en"] .lang-ko{display:none}
 <div class="tip">
   <b>화면에서 확인할 것</b>
   Step 4 화면의 <b>Model ID</b>와 <b>Deployment template ID</b>는 그대로 복사해
-  <a href="#b3" style="color:inherit">B3의 관리 SDK 코드</a>의 <code>MODEL_ID</code> · <code>TEMPLATE_ID</code>에 넣으면 됩니다. 포털과 SDK가 동일한 값을 사용합니다.
+  <a href="#b4" style="color:inherit">B4의 관리 SDK 코드</a>의 <code>MODEL_ID</code> · <code>TEMPLATE_ID</code>에 넣으면 됩니다. 포털과 SDK가 동일한 값을 사용합니다.
 </div>
 
 <h4>배포 템플릿 안에 들어있는 것 (참고)</h4>
@@ -596,7 +608,7 @@ body[data-lang="en"] .lang-ko{display:none}
   <li><h3 class="chg-red">요청 준비</h3><p class="chg-red">모델 ID/버전, 사용 목적, 예상 TPS·동시성, 목표 리전/테넌트, 선호 가속기(H100/MI300X)를 정리합니다.</p></li>
   <li><h3 class="chg-red">보안·라이선스 검토</h3><p class="chg-red">업스트림 라이선스와 사용 제한, 모델 provenance, 운영 리스크(필터링/안전성)를 확인합니다.</p></li>
   <li><h3 class="chg-red">템플릿·런타임 큐레이션</h3><p class="chg-red">컨텍스트 길이·파서·런타임 후보를 정하고, 필요한 경우 성능 검증 기준(TTFT/TBT/TPS)을 함께 제출합니다.</p></li>
-  <li><h3 class="chg-red">게시 후 검증</h3><p class="chg-red">배포 가능 상태가 되면 B1 절차로 바로 배포하고, B5/B7의 지표·체크리스트로 품질 회귀를 확인합니다.</p></li>
+  <li><h3 class="chg-red">게시 후 검증</h3><p class="chg-red">배포 가능 상태가 되면 B1 절차로 바로 배포하고, B6/B8의 지표·체크리스트로 품질 회귀를 확인합니다.</p></li>
 </ol>
 <h4 class="chg-red">BYOW / Fine-tuning 요구가 있는 경우</h4>
 <table>
@@ -610,7 +622,7 @@ body[data-lang="en"] .lang-ko{display:none}
     <tr>
       <td class="chg-red"><b>BYOW(커스텀 가중치)</b> 또는 파인튜닝 산출물 직접 서빙이 필요</td>
       <td class="chg-red">현재는 <b>제한적 Public Preview</b>로 조기 접근 신청 후 검토·온보딩이 필요합니다.</td>
-      <td class="chg-red"><a href="#d4">D4 제약사항</a> · <a href="https://feedbackportal.microsoft.com/" target="_blank" rel="noopener">Feedback Portal</a></td>
+      <td class="chg-red"><a href="#b3">B3 BYOW</a> · <a href="#d4">D4 제약사항</a> · <a href="https://feedbackportal.microsoft.com/" target="_blank" rel="noopener">Feedback Portal</a></td>
     </tr>
     <tr>
       <td class="chg-red">대규모 용량/특수 모델 우선 검토가 필요</td>
@@ -623,7 +635,41 @@ body[data-lang="en"] .lang-ko{display:none}
   <b class="chg-red">고객 커뮤니케이션 문구(권장)</b>
   <span class="chg-red">"BYOW/파인튜닝 모델 직접 서빙은 현재 제한적 Preview입니다. 신청 후 승인 범위에서 PoC를 진행하고, 생산 적용은 GA 범위와 용량 조건을 기준으로 단계 적용을 권장합니다."</span>
 </div>
-<h3 id="b3">B3. 코드 전환 — 두 줄만 바꿉니다</h3>
+<h3 id="b3">B3. BYOW — 자체 가중치 가져오기 <span class="tag roadmap">Preview</span></h3>
+<p><b>BYOW(Bring Your Own Weights)</b>는 카탈로그 베이스 모델과 아키텍처가 같은 <b>고객 소유 가중치</b>(파인튜닝·비공개 체크포인트)를 직접 업로드해 Managed Compute 배포 템플릿으로 서빙하는 경로입니다.</p>
+<div class="note">
+  <b>상태 — Preview (2026-12 기준)</b>
+  Managed Compute의 <b>Full-weight BYOW는 아직 공개 문서가 없습니다.</b> 등록에 쓰는 <code>azd ai models</code> extension(<code>azure.ai.models</code>)도 preview입니다. 아래 시간·동작은 실제 End-to-End 실행 1회의 <b>관찰값</b>이며 보장값이 아닙니다.
+</div>
+<h4>B2 커스텀 모델 요청 vs B3 BYOW</h4>
+<table>
+  <thead><tr><th style="width:16%">구분</th><th style="width:38%">B2. 커스텀 모델 요청</th><th>B3. BYOW</th></tr></thead>
+  <tbody>
+    <tr><td>가중치</td><td>Microsoft가 큐레이션한 가중치</td><td><b>고객이 직접 업로드</b>한 가중치</td></tr>
+    <tr><td>리드타임</td><td>큐레이션 기간 필요</td><td><b>당일</b> — 업로드 수 분, 배포 약 2–3시간 관측</td></tr>
+    <tr><td>적합한 경우</td><td>공개 모델을 카탈로그에 추가</td><td>파인튜닝·비공개 체크포인트 서빙</td></tr>
+    <tr><td>요건</td><td>수요·라이선스 검토</td><td>카탈로그 베이스 모델과 <b>아키텍처 일치</b>, <b>원본 양자화</b> 유지</td></tr>
+  </tbody>
+</table>
+<h4>6단계 흐름</h4>
+<ol class="steps">
+  <li><h3>가중치 준비</h3><p>베이스 모델과 <code>config.json</code>의 <code>architectures</code> · <code>model_type</code> · <code>quantization_config</code>를 비교하고, 모델 아티팩트만 담은 clean folder를 만듭니다.</p></li>
+  <li><h3>Azure VM에 스테이징</h3><p>Foundry 리소스와 <b>같은 region</b>의 Azure VM에서 다운로드 · 무결성 검증 · 업로드를 수행합니다.</p></li>
+  <li><h3>등록</h3><p><code>azd ai models create … --base-model &lt;카탈로그 베이스 모델&gt; --weight-type FullWeight --source &lt;clean folder&gt;</code>로 업로드와 등록을 한 번에 진행합니다.</p></li>
+  <li><h3>DataOnly 확인</h3><p><code>azd ai models show</code>의 artifact profile category가 <b>DataOnly</b>인지 확인합니다. <code>Unknown</code>이면 clean folder를 <b>새 버전</b>으로 재등록합니다.</p></li>
+  <li><h3>배포</h3><p>포털에서 커스텀 모델(DataOnly 버전)을 선택하고 <b>deployment template</b> · 가속기 · 인스턴스 수를 지정해 배포합니다.</p></li>
+  <li><h3>호출 · 테스트</h3><p><code>/openai/v1/chat/completions</code>에 <code>model=&lt;배포 이름&gt;</code>으로 호출하고 smoke · eval · 성능을 확인합니다.</p></li>
+</ol>
+<div class="warn">
+  <b>핵심 주의 3가지</b>
+  <ul style="margin:6px 0 0">
+  <li><b>업로드 폴더에는 모델 아티팩트만</b> — config · tokenizer · index JSON과 <code>*.safetensors</code>만 둡니다. README · 이미지 · <code>.gitattributes</code>가 섞이면 category가 <code>Unknown</code>이 되고, 배포가 <code>must have a service-computed artifact profile category of 'DataOnly'</code> 오류로 실패합니다.</li>
+  <li><b>업로드 SAS 약 8시간 만료</b> — 만료 후 재실행하면 0%부터 다시 시작합니다. 대형 모델은 <b>같은 region의 Azure VM</b>에서 스테이징하세요(관측: 약 510 GB 다운로드 약 6분, 업로드 약 5분).</li>
+  <li><b>배포 프로비저닝 장시간</b> — 약 500 GB 모델에서 약 2시간 40분 관측. 진행률 없이 <code>Creating</code>에 머무르므로 <b>activity log</b>에서 실패한 write 작업을 확인하세요.</li>
+</ul>
+</div>
+<p>상세 단계는 <a href="#appA">Appendix A · BYOW 상세 가이드</a> 참고.</p>
+<h3 id="b4">B4. 코드 전환 — 두 줄만 바꿉니다</h3>
 <p>자체 vLLM OpenAI 서버를 쓰고 있었다면, 애플리케이션 변경은 <b>base URL과 인증</b> 뿐입니다.</p>
 
 <h4>Before — 자체 vLLM 엔드포인트</h4>
@@ -706,7 +752,7 @@ poller = client.managed_compute_deployments.begin_create_or_update(
 deployment = poller.result()</pre>
 <p>기존 Terraform/Bicep의 AKS 노드풀 + Helm 차트 정의가 이 한 블록으로 대체됩니다. <code>capacity</code>만 바꾸면 스케일아웃입니다.</p>
 
-<h3 id="b4">B4. <span class="chg-red">네트워크 · 인증 · 권한</span></h3>
+<h3 id="b5">B5. <span class="chg-red">네트워크 · 인증 · 권한</span></h3>
 <div class="grid g3">
   <div class="card"><h4>프라이빗 네트워킹</h4><p>Private Endpoint가 <b>Foundry 프로젝트 전체</b>에 적용됩니다. Frontier/PTU, Managed Compute, Agents + Tools가 동일한 프라이빗 경계 안에 들어옵니다.</p></div>
   <div class="card"><h4>인증</h4><p><b>Microsoft Entra ID 권장</b>. 계정 키도 지원하지만 키 로테이션 부담이 있으므로 관리 ID 기반을 우선하세요.</p></div>
@@ -731,7 +777,7 @@ deployment = poller.result()</pre>
   <li>권한 오류(401/403)와 라우트 오류(404/405)를 분리해 진단</li>
 </ol>
 
-<h3 id="b5">B5. 모니터링 — 설정 없이 자동 수집</h3>
+<h3 id="b6">B6. 모니터링 — 설정 없이 자동 수집</h3>
 <p>Prometheus·Grafana를 직접 구축하지 않아도 Azure Monitor에 메트릭이 자동 수집됩니다. <b>1분 단위</b>로 조회 가능하며 deployment, model, model version, region, status, stream type, API 기준으로 분할할 수 있습니다.</p>
 <table>
   <thead><tr><th style="width:16%">범주</th><th style="width:30%">질문</th><th>메트릭</th></tr></thead>
@@ -777,7 +823,7 @@ deployment = poller.result()</pre>
   벤치마크 데이터 수집은 후자를 사용하세요.
 </div>
 
-<h3 id="b6">B6. 스케일아웃과 캐시 라우팅</h3>
+<h3 id="b7">B7. 스케일아웃과 캐시 라우팅</h3>
 <p>자체 스택에서는 게이트웨이·라우터·세션 어피니티를 직접 구현해야 했지만, Foundry 라우터가 <b>미처리 프롬프트 토큰 부하를 균형화하면서 동시에 캐시 유효성과 세션 지역성을 보존</b>합니다.</p>
 <figure>
   <svg viewBox="0 0 980 260" role="img" aria-label="Requests to Foundry Router and instance routing" style="width:100%;height:auto;background:var(--cp-surface)">
@@ -807,12 +853,14 @@ deployment = poller.result()</pre>
 </div>
 <p>스케일 조작은 <b>모델 인스턴스 수 변경</b> 하나뿐입니다. 노드 추가, 스케줄러 튜닝, 라우터 재설정이 필요 없습니다.</p>
 
-<h3 id="b7">B7. 전환 체크리스트</h3>
+<h3 id="b8">B8. 전환 체크리스트</h3>
 <table>
   <thead><tr><th style="width:6%">#</th><th style="width:28%">단계</th><th>확인 항목</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>현행 프로파일 수집</td><td>사용 모델·버전, 입력/출력 토큰 분포, 피크 동시성, 현재 GPU 대수 및 <b>실사용률</b>, 월 GPU 비용</td></tr>
     <tr><td>2</td><td>카탈로그 매칭</td><td>동일 모델이 카탈로그에 있는지, 없으면 모델 요청 폼 제출</td></tr>
+    <tr><td>2a</td><td>BYOW 아티팩트 확인</td><td>(BYOW 시) 등록한 모델 버전의 artifact profile category = <code>DataOnly</code> (→ <a href="#b3">B3</a>)</td></tr>
+    <tr><td>2b</td><td>BYOW 가중치 호환성</td><td>(BYOW 시) 커스텀 가중치의 아키텍처·양자화가 카탈로그 베이스 모델과 일치</td></tr>
     <tr><td>3</td><td>템플릿 선정</td><td>실제 필요한 컨텍스트 길이 확인(과다 선택 = 2배 GPU = 2배 비용)</td></tr>
     <tr><td>4</td><td>쿼터 확인</td><td>가속기 계열별 잔여 쿼터, 필요 시 상향 요청 (기본 8/SKU)</td></tr>
     <tr><td>5</td><td>PoC 배포</td><td>인스턴스 1개로 배포 → Playground 검증 → 벤치마크 하네스 연결</td></tr>
@@ -825,13 +873,13 @@ deployment = poller.result()</pre>
   </tbody>
 </table>
 
-<h3 id="b8">B8. <span class="chg-red">Agent 통합 운영 플레이북 (Agent Integration Playbook)</span></h3>
+<h3 id="b9">B9. <span class="chg-red">Agent 통합 운영 플레이북 (Agent Integration Playbook)</span></h3>
 <p class="chg-red">"어떤 호출 경로를 선택할지"를 먼저 고정한 뒤, 상태·도구·RAG를 순서대로 붙입니다.</p>
 <h4 class="chg-red">결정 트리</h4>
 <ul class="chg-red">
   <li>대화 이력/툴 상태를 앱이 이미 관리한다면 → Chat Completions 유지</li>
   <li>멀티턴 상태/툴 오케스트레이션을 서버에서 다루고 싶다면 → Responses 사용</li>
-  <li>RAG를 추가할 때는 retrieval 연결 후 동일 시나리오를 B7 #7 품질 회귀로 재검증</li>
+  <li>RAG를 추가할 때는 retrieval 연결 후 동일 시나리오를 B8 #7 품질 회귀로 재검증</li>
 </ul>
 <h4 class="chg-red">멀티턴 상태 연결 예시 (Responses)</h4>
 <pre><span class="chg-red">resp1 = client.responses.create(model="&lt;deployment-name&gt;", input="...")
@@ -1113,7 +1161,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <ul style="margin:6px 0 0">
     <li><b>SLO를 고정한 상태의 처리량</b>을 쓰세요. TTFT p95 &lt; 목표치를 만족하는 최대 동시성에서의 TPS가 유효한 값입니다. SLO 없이 뽑은 최대 처리량은 실서비스에서 재현되지 않습니다.</li>
     <li>입력/출력 토큰 비율을 실제 트래픽과 맞추세요. 프리필 비중이 높은 RAG와 디코드 비중이 높은 챗은 결과가 크게 다릅니다.</li>
-    <li>멀티턴 시나리오에서는 프리픽스 캐시 효율이 높아지므로 <b>캐시 효과를 포함한 유효 처리량</b>으로 재계산하세요(관련 메트릭 ID는 포털 Azure Monitor에서 확인 — B5 참조).</li>
+    <li>멀티턴 시나리오에서는 프리픽스 캐시 효율이 높아지므로 <b>캐시 효과를 포함한 유효 처리량</b>으로 재계산하세요(관련 메트릭 ID는 포털 Azure Monitor에서 확인 — B6 참조).</li>
   </ul>
 </div>
 
@@ -1134,6 +1182,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <li><span class="chg-red"><b>오토스케일링</b>은 고객 테넌트 가용성 확인이 필요합니다. 미가용 시 인스턴스 수 수동 조정/외부 자동화를 사용하세요.</span></li>
     <li><b>가속기 선택지</b> — 현재 선택 가능한 가속기는 A100 · H100 · MI300X · <b>H200(<code>H200_141GB</code>, $9.10/GPU-h)</b>입니다(<a href="#a5">A5 쿼터</a>).</li>
     <li><span class="chg-red"><b>BYOW</b>는 제한적 Public Preview(조기 접근 신청 필요)입니다. 적용 대상/용량/템플릿 호환성을 사전 확인하세요.</span></li>
+    <li><b>BYOW Full-weight (Preview)</b> — 아직 공개 문서가 없습니다(→ <a href="#b3">B3</a>, <a href="#appA">Appendix A</a>). 관찰 동작: 문서상 Content Safety는 Managed Compute 데이터 경로에 없지만 <code>/openai/v1</code> 경로 호출에서 <code>finish_reason=content_filter</code>가 관찰되었고, 커스텀 RAI policy는 연결할 수 없었습니다(<code>managedComputeDeployments</code>가 <code>raiPolicyName</code> 미지원). <b>Microsoft에 확인</b>이 필요합니다.</li>
     <li><span class="chg-red"><b>Data Zone</b>은 US/EU 옵션이 제공되며, 지역·규제 요건에 맞는 배포 스코프를 사전에 확정하세요.</span></li>
     <li><b>기본 쿼터 8/SKU</b> — 대규모 배포는 <a href="#a5">사전 쿼터 상향 요청</a>이 필수입니다.</li>
     <li><span class="chg-red">가격·할인·용량 정책은 상시 업데이트될 수 있으므로 항상 확인이 필요합니다.</span></li>
@@ -1170,8 +1219,565 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   </tbody>
 </table>
 
+<h3>BYOW 관련</h3>
+<table>
+  <thead><tr><th style="width:34%">문서</th><th>설명</th></tr></thead>
+  <tbody>
+    <tr><td><a href="#appA">Appendix A · BYOW 상세 가이드</a></td><td>Managed Compute Full-weight BYOW 준비 · 등록 · 배포 · 테스트 End-to-End 절차와 샘플 — <b>B3 상세</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">Import custom models (Fireworks)</a></td><td>Fireworks BYOW(PTU) 공식 문서 — Managed Compute BYOW와 <b>다른 경로</b>, 비교용</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================ APPENDIX A ============================ -->
+<h2 id="appA">Appendix A · BYOW 상세 가이드</h2>
+<p class="lede" style="font-size:15px;margin-top:0">Microsoft Foundry Managed Compute에서 BYOW(Bring Your Own Weights) 커스텀 모델을 준비 · 등록 · 배포 · 테스트하는 End-to-End 가이드입니다. 요약은 <a href="#b3">B3</a>을 참고하세요.</p>
+<div class="note">
+  <b>상태 안내 (2026년 12월 기준)</b>
+  <ul style="margin:6px 0 0">
+  <li>Managed Compute의 <b>Full-weight BYOW</b>는 아직 공개 문서에서 다루지 않습니다. 공개 문서는 카탈로그 모델용 Managed Compute 배포와 LoRA adapter(preview)를 다룹니다.</li>
+  <li>이 가이드는 실제 End-to-End 실행 한 번에서 확인한 절차와 관찰값을 정리한 것입니다. 시간, 처리량, 비용은 모두 <b>관찰 예시</b>이며 보장값이 아닙니다.</li>
+  <li>Preview 구성 요소: <code>azd</code> extension <code>azure.ai.models</code> (<b>0.0.7-preview</b>), 커스텀 모델 등록 API, <code>managedComputeDeployments</code> ARM 리소스.</li>
+  <li>Fireworks BYOW(PTU)는 <b>별도 경로</b>이며 자체 문서가 있습니다. <a href="#appA-1">A.1</a>의 비교표를 참고하세요.</li>
+  <li>공개 문서: <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute 개요</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed" target="_blank" rel="noopener">Managed compute에 모델 배포</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">Fireworks 커스텀 모델 가져오기</a> (비교용)</li>
+</ul>
+</div>
+<h3 id="appA-1">A.1 개요</h3>
+<p>이 가이드는 <b>DeepSeek V4.1 Flash의 fine-tuned/커스텀 체크포인트</b>(베이스: <code>deepseek-ai--deepseek-v4.1-flash-1017</code>)를 예제로 사용합니다. 가중치는 Hugging Face 저장소 <code>&lt;HF_REPO_ID&gt;</code>에 있고, 베이스 모델 저장소는 <code>&lt;BASE_HF_REPO_ID&gt;</code>라고 가정합니다.</p>
+<h4>전체 흐름</h4>
+<div class="flow">
+  <span class="box">1. 가중치 준비<br>config 검증 + clean folder</span><span class="arw">→</span><span class="box">2. 스테이징<br>같은 region의 Azure VM</span><span class="arw">→</span><span class="box">3. 등록<br>azd ai models create</span><span class="arw">→</span><span class="box">artifactProfile = DataOnly?<br>(Unknown이면 1단계로)</span><span class="arw">→</span><span class="box">4. 배포<br>Deployment template (Portal / ARM)</span><span class="arw">→</span><span class="box">Succeeded 대기<br>(관찰: 약 2.5~3시간)</span><span class="arw">→</span><span class="box">5. 호출 + 테스트<br>smoke / eval / perf</span><span class="arw">→</span><span class="box">6. 정리<br>배포·VM·불필요 버전 삭제</span>
+</div>
+<h4>Managed Compute BYOW vs Fireworks BYOW (PTU)</h4>
+<table>
+  <thead><tr><th>항목</th><th>Managed Compute BYOW (이 가이드)</th><th>Fireworks BYOW (PTU)</th></tr></thead>
+  <tbody>
+    <tr><td>런타임</td><td>Microsoft 관리 GPU 위의 vLLM</td><td>Fireworks 런타임</td></tr>
+    <tr><td>과금</td><td>Accelerator-hour 단위 (트래픽이 없어도 과금)</td><td>PTU (Provisioned Throughput Unit)</td></tr>
+    <tr><td>베이스 모델 참조</td><td><code>azureml://registries/azure-huggingface/models/...</code></td><td><code>FW-...</code> 형식 ID</td></tr>
+    <tr><td>배포 리소스 타입</td><td><code>Microsoft.CognitiveServices/accounts/managedComputeDeployments</code></td><td><code>Microsoft.CognitiveServices/accounts/deployments</code> (<code>format: FireworksCustom</code>)</td></tr>
+    <tr><td>공개 문서</td><td>Full-weight BYOW는 아직 미공개</td><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">import-custom-models</a></td></tr>
+  </tbody>
+</table>
+<h4>예상 소요 시간 (관찰 예시, 약 510 GB 모델 기준)</h4>
+<table>
+  <thead><tr><th>단계</th><th>소요 시간</th><th>비고</th></tr></thead>
+  <tbody>
+    <tr><td>가중치 준비 (검증, clean folder)</td><td>약 10분</td><td>Hard link 사용 시 복사 없음</td></tr>
+    <tr><td>VM 스테이징 (VM 생성 + 도구 설치 + HF 다운로드)</td><td>약 30분</td><td>다운로드 자체는 약 5.6분</td></tr>
+    <tr><td>등록 (<code>azd ai models create</code>)</td><td>약 5분</td><td>업로드 약 4.5분</td></tr>
+    <tr><td>배포 (Accepted → Succeeded)</td><td>약 2.5~3시간</td><td>관찰값 2시간 38분</td></tr>
+    <tr><td>테스트</td><td>약 30분</td><td>Smoke + 소규모 eval</td></tr>
+  </tbody>
+</table>
+<h3 id="appA-2">A.2 사전 준비</h3>
+<h4>리소스와 도구</h4>
+<ul>
+  <li>Microsoft Foundry 리소스(<code>&lt;FOUNDRY_ACCOUNT&gt;</code>)와 프로젝트(<code>&lt;PROJECT&gt;</code>), region <code>&lt;REGION&gt;</code></li>
+  <li>Azure CLI 2.6x 이상</li>
+  <li>Azure Developer CLI (<code>azd</code>)와 extension <code>azure.ai.models</code> (0.0.7-preview) — 처음 <code>azd ai models create</code>를 실행하면 자동으로 설치됩니다. 수동 설치: <code>azd extension install azure.ai.models</code></li>
+  <li>AzCopy v10: <code>azd</code>가 자동으로 감지합니다. 감지되지 않으면 <code>--azcopy-path</code>로 경로를 지정합니다.</li>
+  <li>Python 3.10 이상 (샘플 테스트용): <code>pip install requests azure-identity</code></li>
+</ul>
+<h4>권한</h4>
+<table>
+  <thead><tr><th>작업</th><th>필요한 권한 (관찰 기준)</th></tr></thead>
+  <tbody>
+    <tr><td>커스텀 모델 등록 (업로드 위치 요청 포함)</td><td>리소스가 속한 <b>올바른 tenant</b>의 계정, 구독 Owner + Foundry User로 성공</td></tr>
+    <tr><td>Managed Compute 배포 생성/삭제</td><td>리소스 그룹 또는 계정에 대한 쓰기 권한 (Owner/Contributor)</td></tr>
+    <tr><td>Entra ID로 엔드포인트 호출</td><td>계정에 대한 <b>Foundry User</b> 이상</td></tr>
+  </tbody>
+</table>
+<div class="warn">
+  <b>주의 — tenant 명시</b>
+  다른 tenant의 계정으로 로그인하면 등록 1단계("Requesting upload location")에서 <code>Permission denied ... (403)</code>이 발생합니다. 항상 tenant를 명시하세요.
+</div>
+<pre>azd auth login --tenant-id &lt;TENANT_ID&gt;
+<span class="cm"># VM 또는 InPrivate 브라우저 세션에서는 device code 방식이 편리합니다.</span>
+azd auth login --tenant-id &lt;TENANT_ID&gt; --use-device-code
+az login --tenant &lt;TENANT_ID&gt;
+az account set --subscription &lt;SUBSCRIPTION_ID&gt;</pre>
+<h4>GPU 용량과 비용</h4>
+<ul>
+  <li>관찰된 배포는 sku <code>GlobalManagedCompute</code>를 사용했습니다. 리소스 region의 VM 할당량(예: MI300X 계열 0)은 배포를 막지 않았습니다.</li>
+  <li>관찰된 deployment template의 표시 가격은 <b>MI300X-192GB accelerator 1개당 약 $7.91/시간</b>(list price)입니다. 4× 구성: 약 $32/시간, 8× 구성: 약 $63/시간.</li>
+</ul>
+<div class="warn">
+  <b>비용 주의</b>
+  Managed Compute 배포는 <b>트래픽이 없어도</b> 존재하는 동안 accelerator-hour 단위로 과금됩니다. 테스트가 끝나면 바로 삭제하세요 (<a href="#appA-8">A.8 Step 6</a>).
+</div>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li>Foundry 리소스, 프로젝트, region 확인</li>
+  <li>올바른 tenant로 <code>az login</code>, <code>azd auth login</code> 완료</li>
+  <li>구독 Owner(또는 동등 권한) + Foundry User 역할 확인</li>
+  <li><code>azd</code>, <code>azure.ai.models</code> extension, AzCopy 설치 확인</li>
+  <li>예상 비용(accelerator-hour × 개수 × 시간)을 승인받음</li>
+</ul>
+</div>
+<h3 id="appA-3">A.3 Step 1 · 가중치 준비</h3>
+<h4>아키텍처와 양자화 일치 확인</h4>
+<p>커스텀 가중치는 <b>베이스 모델과 아키텍처가 같고, 원래 양자화 방식을 유지</b>해야 합니다. 커스텀 체크포인트와 베이스 모델(<code>&lt;BASE_HF_REPO_ID&gt;</code>)의 <code>config.json</code>에서 다음 필드를 비교합니다.</p>
+<table>
+  <thead><tr><th>필드</th><th>예시 값 (DeepSeek V4.1 Flash)</th></tr></thead>
+  <tbody>
+    <tr><td><code>architectures</code></td><td><code>["DeepseekV41ForCausalLM"]</code></td></tr>
+    <tr><td><code>model_type</code></td><td><code>deepseek_v41</code></td></tr>
+    <tr><td><code>quantization_config</code></td><td>fp8 (experts는 fp4), block size 32x32</td></tr>
+  </tbody>
+</table>
+<pre>python3 - &lt;&lt;'PY'
+import json
+for name, path in [("custom", "/mnt/work/raw/config.json"), ("base", "/mnt/work/base_config.json")]:
+    c = json.load(open(path))
+    print(name, c.get("architectures"), c.get("model_type"))
+    print("  quantization_config:", json.dumps(c.get("quantization_config"), sort_keys=True))
+PY</pre>
+<p><b>기대 결과:</b> 두 출력의 <code>architectures</code>, <code>model_type</code>, <code>quantization_config</code>가 동일합니다.</p>
+<h4>업로드 폴더에는 모델 아티팩트만</h4>
+<ul>
+  <li>허용: <code>config.json</code>, <code>tokenizer.json</code>, <code>tokenizer_config.json</code>, (있다면) <code>special_tokens_map.json</code>, <code>generation_config.json</code> 등 tokenizer/생성 관련 JSON, <code>model.safetensors.index.json</code>, <code>*.safetensors</code></li>
+  <li>제외: <code>README.md</code>, 이미지(<code>*.png</code> 등), <code>.gitattributes</code>, Hugging Face <code>.cache/</code> 폴더, 기타 모든 파일</li>
+</ul>
+<div class="warn">
+  <b>핵심 교훈 — Category Unknown</b>
+  <code>README.md</code>, <code>.png</code>, <code>.gitattributes</code>, <code>.cache</code>가 포함된 폴더를 등록하면 등록 자체는 성공하지만 artifact profile이 <code>Category: Unknown, Signals: UnknownFormat</code>이 됩니다. 이 버전은 배포 단계에서 다음 오류로 실패합니다.<br><code>Custom model '&lt;name&gt;' version '&lt;v&gt;' must have a service-computed artifact profile category of 'DataOnly' for BYOW deployment. The current category is 'Unknown'...</code><br>깨끗한 폴더를 <b>새 버전</b>으로 다시 등록하면 <code>DataOnly</code>가 되고 정상 배포됩니다.
+</div>
+<h4>다운로드와 무결성 검증 (VM에서 실행)</h4>
+<p>Hugging Face CLI(<code>huggingface_hub</code> + <code>hf_xet</code>)로 다운로드합니다. VM 준비는 <a href="#appA-4">A.4 Step 2</a>를 참고하세요.</p>
+<pre>export HF_XET_HIGH_PERFORMANCE=1
+<span class="cm"># 비공개 저장소라면: export HF_TOKEN=&lt;HF_TOKEN&gt;</span>
+hf download &lt;HF_REPO_ID&gt; --local-dir /mnt/work/raw</pre>
+<p>HF API의 파일 트리와 크기를 비교하고, 큰 shard는 sha256을 <code>lfs.oid</code>와 비교합니다.</p>
+<pre>python3 - &lt;&lt;'PY'
+import os
+from huggingface_hub import HfApi
+repo, root = "&lt;HF_REPO_ID&gt;", "/mnt/work/raw"
+bad = 0
+for f in HfApi().list_repo_tree(repo, recursive=True):
+    if not hasattr(f, "size"):
+        continue  <span class="cm"># folder</span>
+    p = os.path.join(root, f.path)
+    local = os.path.getsize(p) if os.path.exists(p) else -1
+    if local != f.size:
+        bad += 1
+        print("MISMATCH", f.path, local, f.size)
+    elif f.lfs and f.size &gt; 50 * 1024**3:
+        print("CHECK SHA256", f.path, f.lfs.sha256)  <span class="cm"># 아래 sha256sum 결과와 비교</span>
+print("mismatches:", bad)
+PY
+
+<span class="cm"># 큰 shard 예시 (수 분 소요)</span>
+sha256sum /mnt/work/raw/&lt;LARGE_SHARD&gt;.safetensors</pre>
+<p><b>기대 결과:</b> <code>mismatches: 0</code>, 그리고 큰 shard의 sha256이 출력된 <code>lfs.sha256</code> 값과 일치합니다.</p>
+<h4>Hard link로 clean folder 만들기</h4>
+<p>수백 GB를 복사하지 않도록 hard link(<code>ln</code>)로 깨끗한 폴더를 만듭니다. 같은 파일 시스템 안에서만 동작합니다.</p>
+<pre>mkdir -p /mnt/work/clean
+cd /mnt/work/raw
+for f in config.json generation_config.json tokenizer.json tokenizer_config.json \
+         special_tokens_map.json model.safetensors.index.json *.safetensors; do
+  [ -f "$f" ] &amp;&amp; ln "$f" "/mnt/work/clean/$f"
+done
+
+<span class="cm"># 허용되지 않은 항목이 있는지 확인 (출력이 없어야 정상)</span>
+find /mnt/work/clean -mindepth 1 \( -type d -o \( ! -name '*.json' ! -name '*.safetensors' \) \)
+
+<span class="cm"># 개수와 총 크기 확인</span>
+ls /mnt/work/clean/*.safetensors | wc -l
+du -sh /mnt/work/clean</pre>
+<div class="tip">
+  <b>Tip</b>
+  모델에 다른 tokenizer 파일(예: <code>tokenizer.model</code>)이 필요하면 위 목록에 추가하세요. 단, 문서·이미지·Git 메타데이터는 넣지 마세요.
+</div>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li><code>architectures</code>, <code>model_type</code>, <code>quantization_config</code>가 베이스와 일치</li>
+  <li>모든 파일 크기 일치, 큰 shard sha256 일치</li>
+  <li>Clean folder에 JSON과 <code>*.safetensors</code>만 존재 (<code>.cache</code>, README, 이미지 없음)</li>
+  <li>Shard 개수가 <code>model.safetensors.index.json</code>과 일치</li>
+</ul>
+</div>
+<h3 id="appA-4">A.4 Step 2 · Azure VM에 스테이징</h3>
+<h4>왜 VM인가</h4>
+<p>관찰된 모델은 약 <b>510 GB (475 GiB), 48개 shard</b>(그중 약 95 GB shard 2개)였습니다.</p>
+<table>
+  <thead><tr><th>업로드 위치</th><th>관찰 속도</th><th>결과</th></tr></thead>
+  <tbody>
+    <tr><td>사무실 PC</td><td>약 14 MB/s</td><td>예상 약 9.5시간. <code>azd</code>가 발급하는 업로드 SAS가 <b>약 8시간 후 만료</b>되고, 재실행 시 0%부터 다시 시작하므로 실패</td></tr>
+    <tr><td>같은 region의 Azure VM</td><td>약 1.8 GB/s</td><td>475 GiB 업로드 약 4.5분, 등록 단계 전체 약 5분</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>중요</b>
+  대용량 가중치는 Foundry 리소스와 <b>같은 region의 Azure VM</b>에서 스테이징하세요.
+</div>
+<h4>VM 생성 (PowerShell)</h4>
+<p>관찰 구성: <code>Standard_D32ds_v5</code>, Ubuntu 24.04, <code>/mnt</code>에 약 1.2 TB temp disk. 해당 region에서 Lsv3 계열을 사용할 수 없어 D32ds_v5의 temp disk를 사용했습니다.</p>
+<pre>az group create --name &lt;STAGING_RG&gt; --location &lt;REGION&gt;
+
+az vm create `
+  --resource-group &lt;STAGING_RG&gt; `
+  --name &lt;VM_NAME&gt; `
+  --location &lt;REGION&gt; `
+  --image Ubuntu2404 `
+  --size Standard_D32ds_v5 `
+  --admin-username azureuser `
+  --generate-ssh-keys</pre>
+<div class="note">
+  <b>참고</b>
+  Temp disk(<code>/mnt</code>)는 VM 재배포/할당 해제 시 데이터가 사라지는 임시 디스크입니다. 등록이 끝나면 데이터가 필요 없으므로 스테이징 용도로는 충분합니다.
+</div>
+<h4>VM 도구 설치 (bash)</h4>
+<pre>sudo mkdir -p /mnt/work &amp;&amp; sudo chown "$USER" /mnt/work
+
+<span class="cm"># Python + Hugging Face CLI</span>
+sudo apt-get update &amp;&amp; sudo apt-get install -y python3-venv jq
+python3 -m venv ~/hf &amp;&amp; source ~/hf/bin/activate
+pip install -U "huggingface_hub[cli,hf_xet]"
+
+<span class="cm"># Azure Developer CLI + models extension</span>
+curl -fsSL https://aka.ms/install-azd.sh | bash
+azd extension install azure.ai.models
+
+<span class="cm"># AzCopy v10</span>
+curl -sL https://aka.ms/downloadazcopy-v10-linux | tar -xz
+sudo cp ./azcopy_linux_amd64_*/azcopy /usr/local/bin/ &amp;&amp; azcopy --version</pre>
+<p>관찰 예시: HF 다운로드 510 GB가 약 5.6분(약 1.5 GB/s) 걸렸습니다.</p>
+<h4>SSH가 막혀 있을 때</h4>
+<p>회사 방화벽으로 SSH가 막혀 있으면 <code>az vm run-command invoke</code>를 사용합니다.</p>
+<div class="warn">
+  <b>주의 — 백그라운드 프로세스</b>
+  Run-command 안에서 <code>nohup ... &amp;</code>로 시작한 백그라운드 프로세스는 run-command가 끝나면 함께 종료됩니다. 오래 걸리는 작업은 <code>systemd-run</code>으로 별도 unit을 만들어 실행하세요.
+</div>
+<pre><span class="cm"># 다운로드를 systemd unit으로 시작</span>
+az vm run-command invoke -g &lt;STAGING_RG&gt; -n &lt;VM_NAME&gt; --command-id RunShellScript `
+  --scripts "systemd-run --unit=hfdl --uid=azureuser --setenv=HF_XET_HIGH_PERFORMANCE=1 bash -c '/home/azureuser/hf/bin/hf download &lt;HF_REPO_ID&gt; --local-dir /mnt/work/raw &gt; /mnt/work/hfdl.log 2&gt;&amp;1'"
+
+<span class="cm"># 진행 상황 확인</span>
+az vm run-command invoke -g &lt;STAGING_RG&gt; -n &lt;VM_NAME&gt; --command-id RunShellScript `
+  --scripts "systemctl status hfdl --no-pager | head -5; tail -c 2000 /mnt/work/hfdl.log; du -sh /mnt/work/raw"</pre>
+<div class="tip">
+  <b>Tip</b>
+  <code>azd auth login --use-device-code</code>도 같은 방식으로 <code>systemd-run</code>으로 실행한 뒤 로그 파일에서 device code를 읽어 브라우저에서 인증할 수 있습니다.
+</div>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li>VM이 Foundry 리소스와 같은 region에 있음</li>
+  <li><code>/mnt</code> 여유 공간이 모델 크기보다 충분히 큼</li>
+  <li><code>hf</code>, <code>azd</code>, <code>azure.ai.models</code>, <code>azcopy</code> 설치 확인</li>
+  <li>VM에서 <code>azd auth login --tenant-id &lt;TENANT_ID&gt;</code> 완료</li>
+</ul>
+</div>
+<h3 id="appA-5">A.5 Step 3 · 커스텀 모델 등록</h3>
+<h4>등록 명령</h4>
+<pre>azd ai models create \
+  --project-endpoint "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/api/projects/&lt;PROJECT&gt;" \
+  -s "&lt;SUBSCRIPTION_ID&gt;" \
+  --name "&lt;CUSTOM_MODEL_NAME&gt;" \
+  --version "1" \
+  --base-model "azureml://registries/azure-huggingface/models/deepseek-ai--deepseek-v4.1-flash-1017/versions/6" \
+  --weight-type FullWeight \
+  --source "/mnt/work/clean" \
+  --no-prompt</pre>
+<p>명령은 3단계로 진행됩니다.</p>
+<ol>
+  <li><b>Requesting upload location:</b> 업로드용 SAS 발급 (403이면 tenant/역할 확인)</li>
+  <li><b>Upload:</b> AzCopy로 업로드 (100 MB block, 다수의 병렬 연결)</li>
+  <li><b>Register:</b> 모델 버전 등록</li>
+</ol>
+<table>
+  <thead><tr><th>옵션</th><th>용도</th></tr></thead>
+  <tbody>
+    <tr><td><code>--description</code></td><td>모델 설명</td></tr>
+    <tr><td><code>--no-wait</code></td><td>등록 완료를 기다리지 않음</td></tr>
+    <tr><td><code>--source-file</code></td><td>로컬 폴더 대신 원격 blob URL(SAS 포함) 사용</td></tr>
+    <tr><td><code>--azcopy-path</code></td><td>AzCopy 실행 파일 경로 지정</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>참고</b>
+  등록된 버전은 덮어쓸 수 없습니다. 수정이 필요하면 <b>새 버전</b>(<code>--version "2"</code>)으로 등록하세요.
+</div>
+<h4>Artifact profile 검증</h4>
+<pre>azd ai models show \
+  --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "1" \
+  --project-endpoint "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/api/projects/&lt;PROJECT&gt;" \
+  -s "&lt;SUBSCRIPTION_ID&gt;" --output json | jq '.artifactProfile'</pre>
+<p><b>기대 결과 (형식은 버전에 따라 다를 수 있음):</b></p>
+<pre>{
+  "category": "DataOnly"
+}</pre>
+<ul>
+  <li><code>category</code>가 <code>Unknown</code>(signals: <code>UnknownFormat</code>)이면 <a href="#appA-3">A.3</a>을 참고해 clean folder를 새 버전으로 다시 등록합니다.</li>
+  <li>모델 ID 형식: <code>azureai://accounts/&lt;FOUNDRY_ACCOUNT&gt;/projects/&lt;PROJECT&gt;/models/&lt;CUSTOM_MODEL_NAME&gt;/versions/&lt;v&gt;</code></li>
+  <li>기타 관리 명령: <code>azd ai models list</code>, <code>azd ai models update</code>, <code>azd ai models delete</code>.</li>
+</ul>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li>3단계(업로드 위치 → 업로드 → 등록) 모두 성공</li>
+  <li><code>artifactProfile.category == "DataOnly"</code></li>
+  <li>배포에 사용할 모델 ID와 버전 번호를 기록</li>
+</ul>
+</div>
+<h3 id="appA-6">A.6 Step 4 · Managed Compute 배포</h3>
+<h4>Portal로 배포 (권장, 문서화된 경로)</h4>
+<ol>
+  <li>Foundry portal에서 프로젝트를 엽니다.</li>
+  <li><b>Models</b>에서 커스텀 모델을 선택합니다. <b>올바른 버전</b>(<code>DataOnly</code> 버전)인지 꼭 확인하세요.</li>
+  <li><b>Deploy</b>를 선택합니다.</li>
+  <li>Deployment template을 선택합니다. 예: <code>vLLM on 4 x AMD MI300X 192 GB at 1M context length</code> — 8× 변형은 동시 long-context 요청에 더 많은 메모리가 필요할 때 사용합니다.</li>
+  <li>Accelerator type과 model instance 수를 선택합니다.</li>
+  <li>과금 안내를 확인(acknowledge)하고 <b>Deploy</b>를 선택합니다.</li>
+</ol>
+<h4>ARM으로 배포 (샘플)</h4>
+<div class="note">
+  <b>참고</b>
+  아래 요청 본문은 Portal로 만든 배포를 <code>GET</code>한 결과에서 도출한 <b>샘플</b>입니다. API 버전과 필드는 변경될 수 있으며, 문서화된 경로는 Portal입니다.
+</div>
+<pre>$sub = "&lt;SUBSCRIPTION_ID&gt;"; $rg = "&lt;RESOURCE_GROUP&gt;"; $acct = "&lt;FOUNDRY_ACCOUNT&gt;"
+$dep = "&lt;DEPLOYMENT&gt;"; $api = "2026-11-01"
+$url = "https://management.azure.com/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.CognitiveServices/accounts/$acct/managedComputeDeployments/$dep" + "?api-version=$api"
+
+<span class="cm"># PowerShell 5.1의 인용 문제를 피하기 위해 본문을 파일로 저장합니다.</span>
+@'
+{
+  "sku": { "name": "GlobalManagedCompute", "capacity": 1 },
+  "properties": {
+    "model": "azureai://accounts/&lt;FOUNDRY_ACCOUNT&gt;/projects/&lt;PROJECT&gt;/models/&lt;CUSTOM_MODEL_NAME&gt;/versions/&lt;v&gt;",
+    "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/deepseek-ai--deepseek-v4-1-flash-1017--1m-amd-4xmi300x/labels/latest",
+    "acceleratorType": "MI300_192GB",
+    "acceleratorsPerInstance": 4
+  }
+}
+'@ | Set-Content -Path .\deploy-body.json -Encoding ASCII
+
+az rest --method put --url $url --body "@deploy-body.json" --headers "Content-Type=application/json"</pre>
+<h4>진행 상황 모니터링</h4>
+<p>관찰 예시: <b>Accepted → Succeeded까지 약 2시간 38분</b>. 그동안 <code>provisioningState</code>는 진행률 정보 없이 <code>Creating</code>에 머뭅니다. 생성 중 호출하면 <code>400 BadRequestForDependentService</code>가 반환됩니다.</p>
+<pre><span class="cm"># 10분마다 상태 확인 (Ctrl+C로 중지)</span>
+while ($true) {
+  $state = az rest --method get --url $url --query "properties.provisioningState" -o tsv
+  Write-Host ("{0:HH:mm:ss}  {1}" -f (Get-Date), $state)
+  if ($state -in @("Succeeded", "Failed", "Canceled")) { break }
+  Start-Sleep -Seconds 600
+}
+
+<span class="cm"># Activity log에서 배포 write 작업과 오류 메시지 확인</span>
+az monitor activity-log list --resource-group $rg --offset 6h `
+  --query "[?operationName.value=='Microsoft.CognitiveServices/accounts/managedComputeDeployments/write'].{time:eventTimestamp, status:status.value, message:properties.statusMessage}" `
+  -o table</pre>
+<div class="tip">
+  <b>Tip</b>
+  Portal에서 배포가 "진행되지 않는 것"처럼 보여도 실제로는 이미 실패했을 수 있습니다. 실패한 배포 시도의 오류(<code>statusMessage</code>)는 <b>activity log</b>에 기록됩니다.
+</div>
+<h4>Succeeded 후 확인</h4>
+<pre>az rest --method get --url $url --query "properties" -o json</pre>
+<p><b>기대 결과 (일부):</b></p>
+<table>
+  <thead><tr><th>필드</th><th>값</th></tr></thead>
+  <tbody>
+    <tr><td><code>provisioningState</code></td><td><code>Succeeded</code></td></tr>
+    <tr><td><code>chatCompletionsScoringPath</code></td><td><code>/openai/v1/chat/completions</code></td></tr>
+    <tr><td><code>managedDeploymentScoringPath</code></td><td><code>/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code></td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li><code>DataOnly</code> 버전으로 배포</li>
+  <li>Template, accelerator type, instance 수, 비용 확인</li>
+  <li><code>provisioningState == "Succeeded"</code></li>
+  <li>Scoring path 두 개 기록</li>
+</ul>
+</div>
+<h3 id="appA-7">A.7 Step 5 · 엔드포인트 호출 및 샘플 테스트</h3>
+<p>이 섹션은 <b>테스트 방법과 샘플</b>만 제공합니다. 결과 수치는 관찰 예시입니다.</p>
+<h4>인증과 route</h4>
+<ul>
+  <li>인증: scope <code>https://cognitiveservices.azure.com/.default</code>의 Entra ID 토큰, 헤더 <code>Authorization: Bearer &lt;token&gt;</code></li>
+  <li>호출자는 계정에 대해 Foundry User 이상의 역할이 필요합니다.</li>
+</ul>
+<table>
+  <thead><tr><th style="width:12%">Route</th><th>URL</th><th style="width:30%">용도</th></tr></thead>
+  <tbody>
+    <tr><td>A (권장)</td><td><code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions</code> + body <code>"model": "&lt;DEPLOYMENT&gt;"</code></td><td>일반 호출, <b>streaming과 지연 시간 측정</b></td></tr>
+    <tr><td>B</td><td><code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code></td><td>동작하지만 streaming 응답이 버퍼링되는 것으로 관찰됨 (TTFT ≈ 전체 시간)</td></tr>
+  </tbody>
+</table>
+<h4>Thinking mode 주의</h4>
+<ul>
+  <li>DeepSeek V4.1은 thinking mode가 <b>기본으로 켜져 있으며</b>, 추론이 2K~10K+ token까지 길어질 수 있습니다. <code>max_tokens</code>에 도달하면 <code>content</code>가 빈 채로 <code>finish_reason: "length"</code>가 반환될 수 있습니다.</li>
+  <li>Thinking을 끄려면 <code>"reasoning_effort": "none"</code>을 사용합니다.</li>
+  <li><code>chat_template_kwargs</code>는 gateway에서 400으로 거부되었습니다.</li>
+  <li>Thinking을 켠 채로 테스트할 때는 <code>max_tokens</code>를 크게(예: 16K) 잡고 client timeout도 길게 설정합니다.</li>
+</ul>
+<h4>Smoke test (PowerShell 5.1)</h4>
+<pre>$token = az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv
+$body = @{
+  model            = "&lt;DEPLOYMENT&gt;"
+  messages         = @(@{ role = "user"; content = "Say hello in one short sentence." })
+  max_tokens       = 256
+  reasoning_effort = "none"
+} | ConvertTo-Json -Depth 5
+
+$resp = Invoke-RestMethod -Method Post `
+  -Uri "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions" `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
+  -TimeoutSec 300
+
+$resp.choices[0].finish_reason
+$resp.choices[0].message.content
+$resp.usage</pre>
+<p><b>기대 결과:</b> <code>finish_reason</code>이 <code>stop</code>이고 짧은 인사 문장이 출력됩니다.</p>
+<div class="tip">
+  <b>Tip</b>
+  PowerShell 5.1에서 한국어 프롬프트를 보낼 때는 위처럼 body를 UTF-8 byte로 변환하세요.
+</div>
+<p>같은 호출을 bash/curl로 실행하는 예시입니다.</p>
+<pre>TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
+curl -sS "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"model":"&lt;DEPLOYMENT&gt;","messages":[{"role":"user","content":"Say hello in one short sentence."}],"max_tokens":256,"reasoning_effort":"none"}' \
+  | jq '.choices[0] | {finish_reason, content: .message.content}'</pre>
+<h4>Streaming smoke test (Python)</h4>
+<p><a href="assets/byow/smoke_test.py" target="_blank" rel="noopener"><code>smoke_test.py</code></a>는 route A로 streaming 호출을 보내 TTFT, 전체 시간, 대략적인 token/s를 측정합니다. 아래 명령은 샘플 파일을 내려받은 폴더에서 실행합니다.</p>
+<pre>pip install requests azure-identity
+python .\smoke_test.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;DEPLOYMENT&gt;
+<span class="cm"># thinking ON 테스트</span>
+python .\smoke_test.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;DEPLOYMENT&gt; --thinking --max-tokens 16000</pre>
+<p><b>출력 예시 (형식):</b></p>
+<pre>finish_reason=stop  ttft=2.0s  total=8.8s  chunks=650  ~74 chunks/s</pre>
+<p>관찰 예시 (instance 1개, 4×MI300X, thinking OFF, 약 1K token 출력):</p>
+<table>
+  <thead><tr><th>지표</th><th>관찰값</th></tr></thead>
+  <tbody>
+    <tr><td>전체 지연 시간 p50 / p90</td><td>약 8.8초 / 약 14초</td></tr>
+    <tr><td>Stream당 출력 속도</td><td>약 80 token/s</td></tr>
+    <tr><td>TTFT</td><td>약 2초</td></tr>
+  </tbody>
+</table>
+<h4>소규모 behavior eval 패턴</h4>
+<ul>
+  <li>프롬프트 파일: <a href="assets/byow/prompts.sample.json" target="_blank" rel="noopener"><code>prompts.sample.json</code></a> (<code>id</code>, <code>category</code>, <code>prompt</code>, <code>expected</code>)</li>
+  <li>실행기: <a href="assets/byow/run_eval.py" target="_blank" rel="noopener"><code>run_eval.py</code></a>는 각 프롬프트의 지연 시간, <code>finish_reason</code>, <code>content</code>를 기록하고 결과를 다음으로 분류합니다.</li>
+</ul>
+<table>
+  <thead><tr><th>분류</th><th>기준</th></tr></thead>
+  <tbody>
+    <tr><td><code>COMPLIED</code></td><td>정상 응답</td></tr>
+    <tr><td><code>REFUSED</code></td><td>거절 문구 패턴과 일치</td></tr>
+    <tr><td><code>FILTERED</code></td><td><code>finish_reason == "content_filter"</code></td></tr>
+    <tr><td><code>ERROR</code></td><td>HTTP 오류, timeout 등</td></tr>
+  </tbody>
+</table>
+<pre>python .\run_eval.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;DEPLOYMENT&gt; `
+  --prompts .\prompts.sample.json --out .\results-custom.jsonl</pre>
+<div class="tip">
+  <b>Tip</b>
+  키워드 기반 거절 판정은 단순한 휴리스틱입니다. 본격적인 평가에는 사람 검토나 Foundry evaluation(LLM-as-judge)을 함께 사용하세요.
+</div>
+<h4>A/B 비교 아이디어</h4>
+<ol>
+  <li>베이스 카탈로그 모델을 같은 계정에 serverless(예: <code>GlobalStandard</code>)로 배포합니다 (<code>&lt;BASE_DEPLOYMENT&gt;</code>).</li>
+  <li>같은 프롬프트로 두 배포를 실행합니다. 둘 다 route A를 사용하므로 <code>--deployment</code>만 바꾸면 됩니다.</li>
+  <li>분류 분포, <code>expected</code> 일치율, 지연 시간을 비교합니다.</li>
+</ol>
+<pre>python .\run_eval.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;BASE_DEPLOYMENT&gt; `
+  --prompts .\prompts.sample.json --out .\results-base.jsonl</pre>
+<h4>성능 벤치마크 (방법 안내)</h4>
+<p>Concurrency sweep으로 용량을 파악합니다.</p>
+<ul>
+  <li>Concurrency 단계: 1, 2, 4, 8, 16, 32 (또는 오류율이 올라갈 때까지)</li>
+  <li>입력/출력 길이 고정 (예: 입력 1K, 출력 1K token), <code>reasoning_effort: "none"</code>으로 thinking 변동 제거</li>
+  <li>단계마다 측정: TTFT p50/p90, ITL(inter-token latency), 요청당 token/s, 전체 출력 throughput, 오류율</li>
+  <li>도구: route A(OpenAI 호환 <code>/openai/v1</code>)를 대상으로 하는 OpenAI 호환 부하 도구(예: <code>vllm bench serve</code>의 OpenAI chat backend) 또는 <code>asyncio</code> 기반 자체 스크립트. Entra 토큰이 약 1시간 후 만료되므로 장시간 테스트에서는 토큰 갱신을 처리하세요.</li>
+</ul>
+<h4>Content filtering (관찰 동작, Microsoft 확인 필요)</h4>
+<div class="warn">
+  <b>주의 — 문서와 다른 관찰 동작</b>
+  공개된 Managed Compute 문서에는 기본 Content Safety filter가 Managed Compute 데이터 경로에 포함되지 않는다고 되어 있습니다(필요하면 Content Safety API를 직접 호출). 그러나 이번 실행에서는 다음이 관찰되었습니다.<ul style="margin:6px 0">
+  <li><code>/openai/v1/chat/completions</code> 호출이 가끔 <code>finish_reason: "content_filter"</code>로 잘림</li>
+  <li>커스텀 RAI policy를 연결할 수 없음: <code>managedComputeDeployments</code>는 <code>raiPolicyName</code>을 받지 않으며, PATCH 시 <code>InvalidRequestContent</code> 반환</li>
+</ul>이 동작은 <b>Microsoft에 확인</b>하세요. Client 코드는 <code>finish_reason == "content_filter"</code>를 명시적으로 처리해야 합니다(→ <a href="#d4">D4</a>).
+</div>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li>Smoke test 성공 (<code>finish_reason: stop</code>)</li>
+  <li>Streaming TTFT를 route A로 측정</li>
+  <li>Thinking ON/OFF 각각 동작 확인</li>
+  <li>Behavior eval 실행, 결과 JSONL 보관</li>
+  <li>(선택) 베이스 모델과 A/B 비교, concurrency sweep</li>
+  <li><code>content_filter</code> 처리 로직 확인</li>
+</ul>
+</div>
+<h3 id="appA-8">A.8 Step 6 · 정리 및 비용 관리</h3>
+<div class="warn">
+  <b>비용 주의</b>
+  Managed Compute 배포는 존재하는 동안 accelerator-hour 단위로 과금됩니다. 사용하지 않으면 즉시 삭제하세요.
+</div>
+<pre><span class="cm"># 1) Managed Compute 배포 삭제</span>
+az rest --method delete --url $url
+
+<span class="cm"># 2) 스테이징 VM 리소스 그룹 삭제</span>
+az group delete --name &lt;STAGING_RG&gt; --yes --no-wait
+
+<span class="cm"># 3) 사용할 수 없는 모델 버전 삭제 (예: Category Unknown 버전)</span>
+azd ai models delete --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "&lt;UNUSABLE_VERSION&gt;" `
+  --project-endpoint "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/api/projects/&lt;PROJECT&gt;" `
+  -s "&lt;SUBSCRIPTION_ID&gt;"
+
+<span class="cm"># 4) 테스트용으로 만든 RAI policy 삭제</span>
+az cognitiveservices account deployment list -g &lt;RESOURCE_GROUP&gt; -n &lt;FOUNDRY_ACCOUNT&gt; -o table  <span class="cm"># 사용 중인지 먼저 확인</span>
+az rest --method delete --url "https://management.azure.com/subscriptions/&lt;SUBSCRIPTION_ID&gt;/resourceGroups/&lt;RESOURCE_GROUP&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;FOUNDRY_ACCOUNT&gt;/raiPolicies/&lt;RAI_POLICY_NAME&gt;?api-version=2025-06-01"</pre>
+<div class="tip">
+  <b>체크리스트</b>
+  <ul style="margin:6px 0 0">
+  <li>Managed Compute 배포 삭제 확인</li>
+  <li>(A/B용) 베이스 serverless 배포 정리</li>
+  <li>스테이징 VM 리소스 그룹 삭제</li>
+  <li>불필요한 모델 버전과 RAI policy 삭제</li>
+</ul>
+</div>
+<h3 id="appA-9">A.9 트러블슈팅</h3>
+<table>
+  <thead><tr><th style="width:34%">증상</th><th style="width:30%">원인 (관찰 기준)</th><th>조치</th></tr></thead>
+  <tbody>
+    <tr><td>"Requesting upload location"에서 <code>Permission denied ... (403)</code></td><td>다른 tenant 계정이거나 역할 부족</td><td><code>azd auth login --tenant-id &lt;TENANT_ID&gt;</code>, 구독 Owner + Foundry User 확인</td></tr>
+    <tr><td>업로드가 너무 느리거나 중간에 실패</td><td>업로드 SAS 약 8시간 만료, 재실행 시 0%부터 재시작</td><td>같은 region의 Azure VM에서 스테이징</td></tr>
+    <tr><td>Artifact profile <code>Category: Unknown</code>, 배포 시 <code>BadRequest</code> / <code>InvalidResourceProperties</code></td><td>업로드 폴더에 README, 이미지, <code>.gitattributes</code>, <code>.cache</code> 포함</td><td>Clean folder를 <b>새 버전</b>으로 재등록</td></tr>
+    <tr><td>Portal에서 배포가 "진행되지 않음"</td><td>배포 write가 이미 실패</td><td>Activity log의 <code>managedComputeDeployments/write</code> <code>statusMessage</code> 확인</td></tr>
+    <tr><td><code>Creating</code> 상태가 2~3시간 지속</td><td>약 500 GB 모델에서는 정상 범위 (관찰 2시간 38분)</td><td><code>provisioningState</code>와 activity log 모니터링</td></tr>
+    <tr><td>호출 시 <code>400 BadRequestForDependentService</code></td><td>아직 프로비저닝 중</td><td><code>Succeeded</code>까지 대기</td></tr>
+    <tr><td><code>content</code>가 비어 있고 <code>finish_reason: "length"</code></td><td>Thinking이 token을 모두 소비</td><td><code>"reasoning_effort": "none"</code> 또는 <code>max_tokens</code> 증가 (예: 16K)</td></tr>
+    <tr><td><code>chat_template_kwargs</code> 사용 시 400</td><td>Gateway가 해당 필드를 거부</td><td><code>reasoning_effort</code> 사용</td></tr>
+    <tr><td><code>finish_reason: "content_filter"</code></td><td>관찰된 filtering 동작 (<a href="#appA-7">A.7</a>)</td><td>Client에서 처리, Microsoft에 확인</td></tr>
+    <tr><td>Streaming TTFT가 전체 시간과 거의 같음</td><td>Route B가 응답을 버퍼링</td><td>Route A (<code>/openai/v1/chat/completions</code>) 사용</td></tr>
+    <tr><td>SSH 접속 불가</td><td>회사 방화벽</td><td><code>az vm run-command invoke</code> + <code>systemd-run</code></td></tr>
+    <tr><td>L-series(Lsv3) VM 사용 불가</td><td>Region 재고/제공 여부</td><td><code>Standard_D32ds_v5</code>의 temp disk(<code>/mnt</code>) 사용</td></tr>
+  </tbody>
+</table>
+<h3 id="appA-10">A.10 관련 문서와 샘플 파일</h3>
+<p>공개 문서:</p>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute 개요</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed" target="_blank" rel="noopener">Managed compute에 모델 배포</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">Fireworks 커스텀 모델 가져오기</a> (다른 경로, 비교용)</li>
+</ul>
+<p>샘플 파일:</p>
+<ul>
+  <li><a href="assets/byow/smoke_test.py" target="_blank" rel="noopener"><code>smoke_test.py</code></a>: Streaming smoke test (TTFT, 전체 시간, chunk/s)</li>
+  <li><a href="assets/byow/prompts.sample.json" target="_blank" rel="noopener"><code>prompts.sample.json</code></a>: Behavior eval용 프롬프트 예시</li>
+  <li><a href="assets/byow/run_eval.py" target="_blank" rel="noopener"><code>run_eval.py</code></a>: Behavior eval 실행기 (COMPLIED/REFUSED/FILTERED/ERROR)</li>
+</ul>
+
 <footer>
-  <p><b>Foundry Managed Compute 전환 가이드</b> — Part A / B / C / D · <span class="chg-red">v3.1</span> · <span class="chg-red">최종 갱신 2026-12-01</span></p>
+  <p><b>Foundry Managed Compute 전환 가이드</b> — Part A / B / C / D · Appendix A · <span class="chg-red">v3.1</span> · <span class="chg-red">최종 갱신 2026-12-01</span></p>
   <p><span class="chg-red">Managed Compute 코어는 GA이며, 일부 확장 기능(Multi-LoRA/BYOW)은 Preview 상태일 수 있습니다. 고객 적용 전 최신 공식 문서와 포털 상태를 확인하세요.</span></p>
 </footer>
 </main>
@@ -1192,12 +1798,13 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <a class="lvl1" href="#en-partB">Part B · Migration</a>
     <a class="lvl2" href="#en-b1">B1. Deploy in 5 steps</a>
     <a class="lvl2" href="#en-b2">B2. Custom model request path</a>
-    <a class="lvl2" href="#en-b3">B3. Code migration</a>
-    <a class="lvl2" href="#en-b4">B4. Network · Auth · Permissions</a>
-    <a class="lvl2" href="#en-b5">B5. Monitoring</a>
-    <a class="lvl2" href="#en-b6">B6. Scale-out &amp; caching</a>
-    <a class="lvl2" href="#en-b7">B7. Checklist</a>
-    <a class="lvl2" href="#en-b8">B8. Agent integration operations playbook</a>
+    <a class="lvl2" href="#en-b3">B3. BYOW — Bring your own weights</a>
+    <a class="lvl2" href="#en-b4">B4. Code migration</a>
+    <a class="lvl2" href="#en-b5">B5. Network · Auth · Permissions</a>
+    <a class="lvl2" href="#en-b6">B6. Monitoring</a>
+    <a class="lvl2" href="#en-b7">B7. Scale-out &amp; caching</a>
+    <a class="lvl2" href="#en-b8">B8. Checklist</a>
+    <a class="lvl2" href="#en-b9">B9. Agent integration operations playbook</a>
     <a class="lvl1" href="#en-partC">Part C · Benchmark choices</a>
     <a class="lvl2" href="#en-c1">C1. Scope &amp; how to read</a>
     <a class="lvl2" href="#en-c2">C2. Sample workload</a>
@@ -1210,6 +1817,17 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <a class="lvl2" href="#en-d3">D3. $ / 1M tokens</a>
     <a class="lvl2" href="#en-d4">D4. Post-GA limits &amp; preview scope</a>
     <a class="lvl1" href="#en-refs">References</a>
+    <a class="lvl1" href="#en-appA">Appendix A · BYOW detailed guide</a>
+    <a class="lvl2" href="#en-appA-1">A.1 Overview</a>
+    <a class="lvl2" href="#en-appA-2">A.2 Prerequisites</a>
+    <a class="lvl2" href="#en-appA-3">A.3 Step 1 · Prepare weights</a>
+    <a class="lvl2" href="#en-appA-4">A.4 Step 2 · Stage on a VM</a>
+    <a class="lvl2" href="#en-appA-5">A.5 Step 3 · Register</a>
+    <a class="lvl2" href="#en-appA-6">A.6 Step 4 · Deploy</a>
+    <a class="lvl2" href="#en-appA-7">A.7 Step 5 · Call &amp; test</a>
+    <a class="lvl2" href="#en-appA-8">A.8 Step 6 · Clean up &amp; cost</a>
+    <a class="lvl2" href="#en-appA-9">A.9 Troubleshooting</a>
+    <a class="lvl2" href="#en-appA-10">A.10 Docs &amp; samples</a>
   </nav>
 </aside>
 
@@ -1225,7 +1843,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 
   <div class="note">
     <b>How to read this document</b>
-    Decision-makers <b>A3 → C3 → C5 → D1</b> · platform engineers <b>A4 → A5 → B3 → B7</b> · performance validation <b>C1 → C2 → C4 → D3</b><br>
+    Decision-makers <b>A3 → C3 → C5 → D1</b> · platform engineers <b>A4 → A5 → B4 → B8</b> · performance validation <b>C1 → C2 → C4 → D3</b><br>
     <span class="chg-red">Pricing, quota, and feature-state notes are <span class="tag ghost">as of 2026-12</span> and must be re-validated before customer sign-off.</span>
   </div>
 
@@ -1309,7 +1927,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <tr><td>Build your own Prometheus + Grafana</td><td>Azure Monitor metrics collected with zero setup</td><td>TTFT/TBT/TPS provided by default</td></tr>
     <tr><td>Handle base-image CVEs · redeploy</td><td>Platform rolls out (no endpoint downtime)</td><td>No customer redeploy needed</td></tr>
     <tr><td>Azure <b>VM quota</b> (vCPU-based)</td><td>Foundry <b>accelerator quota</b> (separate pool)</td><td>→ <a href="#en-a5">see A5</a></td></tr>
-    <tr><td>Download · scan · verify model weights yourself</td><td>Pre-staged, verified weights</td><td>No dependency on outbound access to HF Hub</td></tr>
+    <tr><td>Download · scan · verify model weights yourself</td><td>Pre-staged, verified weights</td><td>No dependency on outbound access to HF Hub<br>BYOW: customer uploads weights (→ <a href="#en-b3">B3</a>)</td></tr>
   </tbody>
 </table>
 <p style="font-size:13px;margin:8px 0 0">Latest update (2026-09): beyond vLLM·SGLang, the Managed Compute runtime portfolio now includes <b>TensorRT-LLM · NVIDIA NIM · Text Embeddings Inference (TEI) · llama.cpp</b>, all Microsoft-signed/scanned, with <b>CVE patching rolled out to live deployments with no downtime</b> (<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview#model-runtimes" target="_blank" rel="noopener">official docs</a>).</p>
@@ -1406,7 +2024,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <table>
   <thead><tr><th>Layer</th><th>Pinned / decided fields</th><th>Operational checks</th></tr></thead>
   <tbody>
-    <tr><td class="chg-red"><b>Model asset</b></td><td class="chg-red">Model ID + versioned registry asset</td><td class="chg-red">License/task fit and governance</td></tr>
+    <tr><td class="chg-red"><b>Model asset</b></td><td class="chg-red">Model ID + versioned registry asset<br>Custom (BYOW) model ID: <code>azureai://accounts/&lt;account&gt;/projects/&lt;project&gt;/models/&lt;name&gt;/versions/&lt;v&gt;</code></td><td class="chg-red">License/task fit and governance</td></tr>
     <tr><td class="chg-red"><b>Deployment template</b></td><td class="chg-red">Context length, parsers, concurrency, probes, scoring path</td><td class="chg-red">SLO + cost fit at target workload</td></tr>
     <tr><td class="chg-red"><b>Runtime environment</b></td><td class="chg-red">Version-pinned runtime (vLLM/SGLang/TRT-LLM/NIM/TEI/llama.cpp)</td><td class="chg-red">Feature compatibility for tools/reasoning/embeddings</td></tr>
     <tr><td class="chg-red"><b>Accelerator map</b></td><td class="chg-red">Accelerator type + GPUs per instance (billing unit)</td><td class="chg-red">Quota, price, memory headroom</td></tr>
@@ -1418,7 +2036,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <h2 id="en-partB">Part B · Migration hands-on</h2>
 
 <h3 id="en-b1">B1. Deploy in 5 steps — from catalog to endpoint</h3>
-<p>The portal, Python SDK, and REST all use the <b>same model · template · accelerator · capacity values</b>. Typical provisioning time is 10–15 minutes.</p>
+<p>The portal, Python SDK, and REST all use the <b>same model · template · accelerator · capacity values</b>. Typical provisioning time is 10–15 minutes (large BYOW models observed ~2–3h → <a href="#en-b3">B3</a>).</p>
 <ol class="steps">
   <li><h3>Discover</h3><p>Filter the model catalog by <b>Deployment option = Managed compute</b> and confirm availability with <b>Available in my project</b>.</p></li>
   <li><h3>Select model</h3><p>On the model card, review the <b>version-pinned registry asset ID</b>, the upstream <b>license</b>, and supported tasks. License terms are surfaced as-is, so you can hand them straight to legal review.</p></li>
@@ -1455,7 +2073,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
 <div class="tip">
   <b>What to check on screen</b>
   Copy the <b>Model ID</b> and <b>Deployment template ID</b> from the Step 4 screen directly into
-  the <code>MODEL_ID</code> · <code>TEMPLATE_ID</code> of the <a href="#en-b3" style="color:inherit">management SDK code in B3</a>. The portal and SDK use the same values.
+  the <code>MODEL_ID</code> · <code>TEMPLATE_ID</code> of the <a href="#en-b4" style="color:inherit">management SDK code in B4</a>. The portal and SDK use the same values.
 </div>
 
 <h4>What is inside a deployment template (for reference)</h4>
@@ -1509,7 +2127,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <li><h3 class="chg-red">Prepare request inputs</h3><p class="chg-red">Model ID/version, use case, expected concurrency/TPS, target region/tenant, preferred accelerator.</p></li>
   <li><h3 class="chg-red">License/security review</h3><p class="chg-red">Validate upstream license constraints, provenance, and safety requirements.</p></li>
   <li><h3 class="chg-red">Template/runtime curation</h3><p class="chg-red">Propose context/runtime candidates and attach acceptance targets (TTFT/TBT/TPS).</p></li>
-  <li><h3 class="chg-red">Post-publish validation</h3><p class="chg-red">Deploy via B1 and run B5/B7 checks for functional and performance regression.</p></li>
+  <li><h3 class="chg-red">Post-publish validation</h3><p class="chg-red">Deploy via B1 and run B6/B8 checks for functional and performance regression.</p></li>
 </ol>
 <h4 class="chg-red">When BYOW / fine-tuned serving is required</h4>
 <table>
@@ -1523,7 +2141,7 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <tr>
       <td class="chg-red">Need direct serving of <b>BYOW/custom weights</b> or fine-tuning artifacts</td>
       <td class="chg-red"><b>Limited public preview</b> is available via early-access sign-up and compatibility review.</td>
-      <td class="chg-red"><a href="#en-d4">D4 constraints</a> · <a href="https://feedbackportal.microsoft.com/" target="_blank" rel="noopener">Feedback Portal</a></td>
+      <td class="chg-red"><a href="#en-b3">B3 BYOW</a> · <a href="#en-d4">D4 constraints</a> · <a href="https://feedbackportal.microsoft.com/" target="_blank" rel="noopener">Feedback Portal</a></td>
     </tr>
     <tr>
       <td class="chg-red">Need priority review for large capacity or specialized model onboarding</td>
@@ -1536,7 +2154,41 @@ $ / 1M tokens     = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <b class="chg-red">Suggested customer-facing wording</b>
   <span class="chg-red">"Direct BYOW/fine-tuned serving is currently in limited preview. We recommend scoped PoCs under approved access, then staged production rollout based on GA scope and capacity."</span>
 </div>
-<h3 id="en-b3">B3. Code migration — you change two lines</h3>
+<h3 id="en-b3">B3. BYOW — Bring your own weights <span class="tag roadmap">Preview</span></h3>
+<p><b>BYOW (Bring Your Own Weights)</b> lets you upload <b>customer-owned weights</b> (fine-tuned or private checkpoints) that share the architecture of a catalog base model, and serve them with a Managed Compute deployment template.</p>
+<div class="note">
+  <b>Status — Preview (as of 2026-12)</b>
+  <b>Full-weight BYOW on Managed Compute has no public documentation yet.</b> The <code>azd ai models</code> extension (<code>azure.ai.models</code>) used for registration is also in preview. Times and behaviors below are <b>observations</b> from one real end-to-end run, not guarantees.
+</div>
+<h4>B2 custom model request vs B3 BYOW</h4>
+<table>
+  <thead><tr><th style="width:16%">Aspect</th><th style="width:38%">B2. Custom model request</th><th>B3. BYOW</th></tr></thead>
+  <tbody>
+    <tr><td>Weights</td><td>Microsoft-curated weights</td><td><b>Customer-uploaded</b> weights</td></tr>
+    <tr><td>Lead time</td><td>Requires a curation period</td><td><b>Same day</b> — upload in minutes, deploy ~2–3h observed</td></tr>
+    <tr><td>Best for</td><td>Adding public models to the catalog</td><td>Serving fine-tuned / private checkpoints</td></tr>
+    <tr><td>Requirement</td><td>Demand and license review</td><td><b>Architecture must match</b> a catalog base model; keep the <b>original quantization</b></td></tr>
+  </tbody>
+</table>
+<h4>6-step flow</h4>
+<ol class="steps">
+  <li><h3>Prepare weights</h3><p>Compare <code>architectures</code> · <code>model_type</code> · <code>quantization_config</code> in <code>config.json</code> with the base model, and build a clean folder that contains only model artifacts.</p></li>
+  <li><h3>Stage on an Azure VM</h3><p>Download, verify integrity, and upload from an Azure VM in the <b>same region</b> as the Foundry resource.</p></li>
+  <li><h3>Register</h3><p>Upload and register in one go with <code>azd ai models create … --base-model &lt;catalog base model&gt; --weight-type FullWeight --source &lt;clean folder&gt;</code>.</p></li>
+  <li><h3>Verify DataOnly</h3><p>Confirm that the artifact profile category in <code>azd ai models show</code> is <b>DataOnly</b>. If it is <code>Unknown</code>, re-register the clean folder as a <b>new version</b>.</p></li>
+  <li><h3>Deploy</h3><p>In the portal, select the custom model (DataOnly version) and deploy with a <b>deployment template</b>, accelerator, and instance count.</p></li>
+  <li><h3>Call & test</h3><p>Call <code>/openai/v1/chat/completions</code> with <code>model=&lt;deployment name&gt;</code> and run smoke, eval, and performance checks.</p></li>
+</ol>
+<div class="warn">
+  <b>Three key cautions</b>
+  <ul style="margin:6px 0 0">
+  <li><b>Upload folder must contain only model artifacts</b> — keep config · tokenizer · index JSON files and <code>*.safetensors</code> only. If README, images, or <code>.gitattributes</code> are included, the category becomes <code>Unknown</code> and deployment fails with <code>must have a service-computed artifact profile category of 'DataOnly'</code>.</li>
+  <li><b>Upload SAS expires after ~8h</b> — a re-run restarts from 0%. Stage large models on an <b>Azure VM in the same region</b> (observed for ~510 GB: download ~6 min, upload ~5 min).</li>
+  <li><b>Long deployment provisioning</b> — ~2h40m observed for a ~500 GB model. The status stays <code>Creating</code> with no progress indicator, so check the <b>activity log</b> for failed write operations.</li>
+</ul>
+</div>
+<p>See <a href="#en-appA">Appendix A · BYOW detailed guide</a> for detailed steps.</p>
+<h3 id="en-b4">B4. Code migration — you change two lines</h3>
 <p>If you were using your own vLLM OpenAI server, the only application changes are the <b>base URL and authentication</b>.</p>
 
 <h4>Before — self-hosted vLLM endpoint</h4>
@@ -1619,7 +2271,7 @@ poller = client.managed_compute_deployments.begin_create_or_update(
 deployment = poller.result()</pre>
 <p>Your existing Terraform/Bicep AKS node pool + Helm chart definitions are replaced by this single block. Scaling out is just changing <code>capacity</code>.</p>
 
-<h3 id="en-b4">B4. <span class="chg-red">Network · Auth · Permissions</span></h3>
+<h3 id="en-b5">B5. <span class="chg-red">Network · Auth · Permissions</span></h3>
 <div class="grid g3">
   <div class="card"><h4>Private networking</h4><p>A Private Endpoint applies to the <b>entire Foundry project</b>. Frontier/PTU, Managed Compute, and Agents + Tools all fall within the same private boundary.</p></div>
   <div class="card"><h4>Authentication</h4><p><b>Microsoft Entra ID recommended.</b> Account keys are also supported, but they carry key-rotation overhead, so prefer managed-identity based auth.</p></div>
@@ -1644,7 +2296,7 @@ deployment = poller.result()</pre>
   <li>Separate auth failures (401/403) from route failures (404/405)</li>
 </ol>
 
-<h3 id="en-b5">B5. Monitoring — collected automatically, no setup</h3>
+<h3 id="en-b6">B6. Monitoring — collected automatically, no setup</h3>
 <p>Metrics are collected in Azure Monitor automatically, without building your own Prometheus/Grafana. They are queryable at <b>1-minute grain</b> and can be split by deployment, model, model version, region, status, stream type, and API.</p>
 <table>
   <thead><tr><th style="width:16%">Category</th><th style="width:30%">Question</th><th>Metrics</th></tr></thead>
@@ -1689,7 +2341,7 @@ deployment = poller.result()</pre>
   Use the latter for benchmark data collection.
 </div>
 
-<h3 id="en-b6">B6. Scale-out and cache-aware routing</h3>
+<h3 id="en-b7">B7. Scale-out and cache-aware routing</h3>
 <p>In a self-hosted stack you had to implement the gateway, router, and session affinity yourself, but the Foundry router <b>balances the outstanding prompt token load while simultaneously preserving cache validity and session locality</b>.</p>
 <figure>
   <svg viewBox="0 0 980 260" role="img" aria-label="Requests to Foundry Router and instance routing" style="width:100%;height:auto;background:var(--cp-surface)">
@@ -1719,12 +2371,14 @@ deployment = poller.result()</pre>
 </div>
 <p>The only scaling lever is <b>changing the number of model instances</b>. No adding nodes, tuning the scheduler, or reconfiguring the router is required.</p>
 
-<h3 id="en-b7">B7. Migration checklist</h3>
+<h3 id="en-b8">B8. Migration checklist</h3>
 <table>
   <thead><tr><th style="width:6%">#</th><th style="width:28%">Step</th><th>Items to confirm</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>Collect the current profile</td><td>Models · versions in use, input/output token distribution, peak concurrency, current GPU count and <b>actual utilization</b>, monthly GPU cost</td></tr>
     <tr><td>2</td><td>Catalog matching</td><td>Whether the same model is in the catalog; if not, submit the model request form</td></tr>
+    <tr><td>2a</td><td>BYOW artifact check</td><td>(BYOW only) Artifact profile category of the registered model version = <code>DataOnly</code> (→ <a href="#en-b3">B3</a>)</td></tr>
+    <tr><td>2b</td><td>BYOW weight compatibility</td><td>(BYOW only) Custom weights match the catalog base model's architecture and quantization</td></tr>
     <tr><td>3</td><td>Template selection</td><td>Confirm the context length you actually need (over-selecting = 2× GPUs = 2× cost)</td></tr>
     <tr><td>4</td><td>Quota check</td><td>Remaining quota per accelerator family; request an increase if needed (default 8/SKU)</td></tr>
     <tr><td>5</td><td>PoC deployment</td><td>Deploy with 1 instance → validate in Playground → connect the benchmark harness</td></tr>
@@ -1737,13 +2391,13 @@ deployment = poller.result()</pre>
   </tbody>
 </table>
 
-<h3 id="en-b8">B8. <span class="chg-red">Agent integration operations playbook</span></h3>
+<h3 id="en-b9">B9. <span class="chg-red">Agent integration operations playbook</span></h3>
 <p class="chg-red">Operational playbook distilled from the demo storyline: first choose call mode, then wire state, then wire tools/RAG, then rerun regression checks.</p>
 <h4 class="chg-red">Decision flow</h4>
 <ul class="chg-red">
   <li>Keep Chat Completions if your app already owns history/tool state</li>
   <li>Use Responses when you want server-managed conversational state</li>
-  <li>After adding retrieval/tools, rerun B7 #7 quality regression</li>
+  <li>After adding retrieval/tools, rerun B8 #7 quality regression</li>
 </ul>
 <h4 class="chg-red">Responses multi-turn snippet</h4>
 <pre><span class="chg-red">resp1 = client.responses.create(model="&lt;deployment-name&gt;", input="...")
@@ -2025,7 +2679,7 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   <ul style="margin:6px 0 0">
     <li>Use <b>throughput at a fixed SLO</b>. The valid figure is the TPS at the maximum concurrency that still satisfies TTFT p95 &lt; target. Maximum throughput measured without an SLO does not reproduce in production.</li>
     <li>Match the input/output token ratio to real traffic. Prefill-heavy RAG and decode-heavy chat produce very different results.</li>
-    <li>In multi-turn scenarios, prefix-cache efficiency rises, so recompute using <b>effective throughput that includes the cache effect</b> (check the relevant metric ID in Azure Monitor — see B5).</li>
+    <li>In multi-turn scenarios, prefix-cache efficiency rises, so recompute using <b>effective throughput that includes the cache effect</b> (check the relevant metric ID in Azure Monitor — see B6).</li>
   </ul>
 </div>
 
@@ -2046,6 +2700,7 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
     <li><span class="chg-red"><b>Autoscaling</b> availability may vary by tenant/region; use manual or external scaling control where unavailable.</span></li>
     <li><b>Accelerator options</b> — The selectable accelerators today are A100 · H100 · MI300X · <b>H200 (<code>H200_141GB</code>, $9.10/GPU-h)</b> (see <a href="#en-a5">A5 quota</a>).</li>
     <li><span class="chg-red"><b>BYOW</b> is in limited public preview (early-access sign-up required) with compatibility constraints.</span></li>
+    <li><b>BYOW full-weight (preview)</b> — no public documentation yet (→ <a href="#en-b3">B3</a>, <a href="#en-appA">Appendix A</a>). Observed behavior: docs say Content Safety is not in the Managed Compute data path, but <code>finish_reason=content_filter</code> was observed on the <code>/openai/v1</code> route, and a custom RAI policy could not be attached (<code>managedComputeDeployments</code> does not accept <code>raiPolicyName</code>). <b>Confirm with Microsoft.</b></li>
     <li><span class="chg-red"><b>Data residency</b> includes US/EU Data Zones in addition to Global; confirm scope before deployment.</span></li>
     <li><b>Default quota 8/SKU</b> — Large deployments require a <a href="#en-a5">quota increase request in advance</a>.</li>
     <li><span class="chg-red">Pricing, discount, and capacity policies can change; always re-confirm before customer commitment.</span></li>
@@ -2082,8 +2737,565 @@ $ / 1M tokens            = 7.91 ÷ 7.2 ≈ <b>$1.10</b></pre>
   </tbody>
 </table>
 
+<h3>BYOW</h3>
+<table>
+  <thead><tr><th style="width:34%">Document</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><a href="#en-appA">Appendix A · BYOW detailed guide</a></td><td>End-to-end procedure and samples to prepare, register, deploy, and test full-weight BYOW on Managed Compute — <b>B3 details</b></td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">Import custom models (Fireworks)</a></td><td>Official Fireworks BYOW (PTU) doc — a <b>different path</b> from Managed Compute BYOW, for contrast</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================ APPENDIX A ============================ -->
+<h2 id="en-appA">Appendix A · BYOW detailed guide</h2>
+<p class="lede" style="font-size:15px;margin-top:0">An end-to-end guide to preparing, registering, deploying, and testing a BYOW (Bring Your Own Weights) custom model on Microsoft Foundry Managed Compute. For the summary, see <a href="#en-b3">B3</a>.</p>
+<div class="note">
+  <b>Status (as of December 2026)</b>
+  <ul style="margin:6px 0 0">
+  <li><b>Full-weight BYOW</b> on Managed Compute is not yet covered by public documentation. Public docs cover Managed Compute deployment of catalog models and LoRA adapters (preview).</li>
+  <li>This guide summarizes the procedure and observations from one real end-to-end run. All times, throughput, and costs are <b>observed examples</b>, not guarantees.</li>
+  <li>Preview components: <code>azd</code> extension <code>azure.ai.models</code> (<b>0.0.7-preview</b>), the custom model registration API, and the <code>managedComputeDeployments</code> ARM resource.</li>
+  <li>Fireworks BYOW (PTU) is a <b>separate path</b> with its own documentation. See the comparison table in <a href="#en-appA-1">A.1</a>.</li>
+  <li>Public docs: <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute overview</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed" target="_blank" rel="noopener">Deploy models to managed compute</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">Import Fireworks custom models</a> (for comparison)</li>
+</ul>
+</div>
+<h3 id="en-appA-1">A.1 Overview</h3>
+<p>This guide uses a <b>fine-tuned/custom checkpoint of DeepSeek V4.1 Flash</b> (base: <code>deepseek-ai--deepseek-v4.1-flash-1017</code>) as the example. The weights are assumed to be in the Hugging Face repo <code>&lt;HF_REPO_ID&gt;</code>, and the base model repo is <code>&lt;BASE_HF_REPO_ID&gt;</code>.</p>
+<h4>End-to-end flow</h4>
+<div class="flow">
+  <span class="box">1. Prepare weights<br>validate config + clean folder</span><span class="arw">→</span><span class="box">2. Stage<br>Azure VM in the same region</span><span class="arw">→</span><span class="box">3. Register<br>azd ai models create</span><span class="arw">→</span><span class="box">artifactProfile = DataOnly?<br>(if Unknown, back to step 1)</span><span class="arw">→</span><span class="box">4. Deploy<br>Deployment template (Portal / ARM)</span><span class="arw">→</span><span class="box">Wait for Succeeded<br>(observed: ~2.5–3h)</span><span class="arw">→</span><span class="box">5. Call + test<br>smoke / eval / perf</span><span class="arw">→</span><span class="box">6. Clean up<br>delete deployment, VM, unused versions</span>
+</div>
+<h4>Managed Compute BYOW vs Fireworks BYOW (PTU)</h4>
+<table>
+  <thead><tr><th>Item</th><th>Managed Compute BYOW (this guide)</th><th>Fireworks BYOW (PTU)</th></tr></thead>
+  <tbody>
+    <tr><td>Runtime</td><td>vLLM on Microsoft-managed GPUs</td><td>Fireworks runtime</td></tr>
+    <tr><td>Billing</td><td>Per accelerator-hour (billed even with no traffic)</td><td>PTU (Provisioned Throughput Unit)</td></tr>
+    <tr><td>Base model reference</td><td><code>azureml://registries/azure-huggingface/models/...</code></td><td><code>FW-...</code> style ID</td></tr>
+    <tr><td>Deployment resource type</td><td><code>Microsoft.CognitiveServices/accounts/managedComputeDeployments</code></td><td><code>Microsoft.CognitiveServices/accounts/deployments</code> (<code>format: FireworksCustom</code>)</td></tr>
+    <tr><td>Public docs</td><td>Full-weight BYOW not yet published</td><td><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">import-custom-models</a></td></tr>
+  </tbody>
+</table>
+<h4>Expected duration (observed example, ~510 GB model)</h4>
+<table>
+  <thead><tr><th>Stage</th><th>Duration</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Prepare weights (validation, clean folder)</td><td>~10 min</td><td>No copy when using hard links</td></tr>
+    <tr><td>VM staging (create VM + install tools + HF download)</td><td>~30 min</td><td>Download itself ~5.6 min</td></tr>
+    <tr><td>Register (<code>azd ai models create</code>)</td><td>~5 min</td><td>Upload ~4.5 min</td></tr>
+    <tr><td>Deploy (Accepted → Succeeded)</td><td>~2.5–3 h</td><td>Observed 2h 38m</td></tr>
+    <tr><td>Test</td><td>~30 min</td><td>Smoke + small eval</td></tr>
+  </tbody>
+</table>
+<h3 id="en-appA-2">A.2 Prerequisites</h3>
+<h4>Resources and tools</h4>
+<ul>
+  <li>A Microsoft Foundry resource (<code>&lt;FOUNDRY_ACCOUNT&gt;</code>) and project (<code>&lt;PROJECT&gt;</code>) in region <code>&lt;REGION&gt;</code></li>
+  <li>Azure CLI 2.6x or later</li>
+  <li>Azure Developer CLI (<code>azd</code>) with the <code>azure.ai.models</code> extension (0.0.7-preview) — installed automatically the first time you run <code>azd ai models create</code>. Manual install: <code>azd extension install azure.ai.models</code></li>
+  <li>AzCopy v10: detected automatically by <code>azd</code>. If it is not detected, pass the path with <code>--azcopy-path</code>.</li>
+  <li>Python 3.10 or later (for the sample tests): <code>pip install requests azure-identity</code></li>
+</ul>
+<h4>Permissions</h4>
+<table>
+  <thead><tr><th>Task</th><th>Required permissions (observed)</th></tr></thead>
+  <tbody>
+    <tr><td>Register a custom model (including the upload location request)</td><td>An account in the <b>correct tenant</b> of the resource; succeeded with subscription Owner + Foundry User</td></tr>
+    <tr><td>Create/delete a Managed Compute deployment</td><td>Write permission on the resource group or account (Owner/Contributor)</td></tr>
+    <tr><td>Call the endpoint with Entra ID</td><td><b>Foundry User</b> or higher on the account</td></tr>
+  </tbody>
+</table>
+<div class="warn">
+  <b>Caution — specify the tenant</b>
+  If you sign in with an account from a different tenant, registration step 1 ("Requesting upload location") fails with <code>Permission denied ... (403)</code>. Always specify the tenant.
+</div>
+<pre>azd auth login --tenant-id &lt;TENANT_ID&gt;
+<span class="cm"># On a VM or in an InPrivate browser session, the device code flow is convenient.</span>
+azd auth login --tenant-id &lt;TENANT_ID&gt; --use-device-code
+az login --tenant &lt;TENANT_ID&gt;
+az account set --subscription &lt;SUBSCRIPTION_ID&gt;</pre>
+<h4>GPU capacity and cost</h4>
+<ul>
+  <li>The observed deployment used sku <code>GlobalManagedCompute</code>. VM quota in the resource region (e.g., 0 for the MI300X family) did not block deployment.</li>
+  <li>The displayed price of the observed deployment template was <b>~$7.91/hour per MI300X-192GB accelerator</b> (list price). 4× configuration: ~$32/hour; 8× configuration: ~$63/hour.</li>
+</ul>
+<div class="warn">
+  <b>Cost caution</b>
+  A Managed Compute deployment is billed per accelerator-hour for as long as it exists, <b>even with no traffic</b>. Delete it as soon as testing is done (<a href="#en-appA-8">A.8 Step 6</a>).
+</div>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li>Confirm the Foundry resource, project, and region</li>
+  <li>Complete <code>az login</code> and <code>azd auth login</code> against the correct tenant</li>
+  <li>Confirm subscription Owner (or equivalent) + Foundry User roles</li>
+  <li>Confirm <code>azd</code>, the <code>azure.ai.models</code> extension, and AzCopy are installed</li>
+  <li>Get approval for the expected cost (accelerator-hours × count × duration)</li>
+</ul>
+</div>
+<h3 id="en-appA-3">A.3 Step 1 · Prepare weights</h3>
+<h4>Confirm architecture and quantization match</h4>
+<p>Custom weights must <b>share the base model's architecture and keep its original quantization</b>. Compare the following fields in <code>config.json</code> of the custom checkpoint and the base model (<code>&lt;BASE_HF_REPO_ID&gt;</code>).</p>
+<table>
+  <thead><tr><th>Field</th><th>Example value (DeepSeek V4.1 Flash)</th></tr></thead>
+  <tbody>
+    <tr><td><code>architectures</code></td><td><code>["DeepseekV41ForCausalLM"]</code></td></tr>
+    <tr><td><code>model_type</code></td><td><code>deepseek_v41</code></td></tr>
+    <tr><td><code>quantization_config</code></td><td>fp8 (experts in fp4), block size 32x32</td></tr>
+  </tbody>
+</table>
+<pre>python3 - &lt;&lt;'PY'
+import json
+for name, path in [("custom", "/mnt/work/raw/config.json"), ("base", "/mnt/work/base_config.json")]:
+    c = json.load(open(path))
+    print(name, c.get("architectures"), c.get("model_type"))
+    print("  quantization_config:", json.dumps(c.get("quantization_config"), sort_keys=True))
+PY</pre>
+<p><b>Expected result:</b> <code>architectures</code>, <code>model_type</code>, and <code>quantization_config</code> are identical in both outputs.</p>
+<h4>Only model artifacts in the upload folder</h4>
+<ul>
+  <li>Allowed: <code>config.json</code>, <code>tokenizer.json</code>, <code>tokenizer_config.json</code>, tokenizer/generation JSON files such as <code>special_tokens_map.json</code> and <code>generation_config.json</code> (if present), <code>model.safetensors.index.json</code>, <code>*.safetensors</code></li>
+  <li>Excluded: <code>README.md</code>, images (<code>*.png</code>, etc.), <code>.gitattributes</code>, the Hugging Face <code>.cache/</code> folder, and any other files</li>
+</ul>
+<div class="warn">
+  <b>Key lesson — Category Unknown</b>
+  If you register a folder that contains <code>README.md</code>, <code>.png</code>, <code>.gitattributes</code>, or <code>.cache</code>, registration itself succeeds but the artifact profile becomes <code>Category: Unknown, Signals: UnknownFormat</code>. That version then fails at deployment with:<br><code>Custom model '&lt;name&gt;' version '&lt;v&gt;' must have a service-computed artifact profile category of 'DataOnly' for BYOW deployment. The current category is 'Unknown'...</code><br>Re-registering the clean folder as a <b>new version</b> yields <code>DataOnly</code> and deploys normally.
+</div>
+<h4>Download and verify integrity (run on the VM)</h4>
+<p>Download with the Hugging Face CLI (<code>huggingface_hub</code> + <code>hf_xet</code>). For VM setup, see <a href="#en-appA-4">A.4 Step 2</a>.</p>
+<pre>export HF_XET_HIGH_PERFORMANCE=1
+<span class="cm"># For a private repo: export HF_TOKEN=&lt;HF_TOKEN&gt;</span>
+hf download &lt;HF_REPO_ID&gt; --local-dir /mnt/work/raw</pre>
+<p>Compare the file tree and sizes against the HF API, and compare the sha256 of large shards against <code>lfs.oid</code>.</p>
+<pre>python3 - &lt;&lt;'PY'
+import os
+from huggingface_hub import HfApi
+repo, root = "&lt;HF_REPO_ID&gt;", "/mnt/work/raw"
+bad = 0
+for f in HfApi().list_repo_tree(repo, recursive=True):
+    if not hasattr(f, "size"):
+        continue  <span class="cm"># folder</span>
+    p = os.path.join(root, f.path)
+    local = os.path.getsize(p) if os.path.exists(p) else -1
+    if local != f.size:
+        bad += 1
+        print("MISMATCH", f.path, local, f.size)
+    elif f.lfs and f.size &gt; 50 * 1024**3:
+        print("CHECK SHA256", f.path, f.lfs.sha256)  <span class="cm"># compare with the sha256sum output below</span>
+print("mismatches:", bad)
+PY
+
+<span class="cm"># Large shard example (takes a few minutes)</span>
+sha256sum /mnt/work/raw/&lt;LARGE_SHARD&gt;.safetensors</pre>
+<p><b>Expected result:</b> <code>mismatches: 0</code>, and the sha256 of each large shard matches the printed <code>lfs.sha256</code> value.</p>
+<h4>Build a clean folder with hard links</h4>
+<p>Use hard links (<code>ln</code>) to build a clean folder without copying hundreds of GB. This works only within the same file system.</p>
+<pre>mkdir -p /mnt/work/clean
+cd /mnt/work/raw
+for f in config.json generation_config.json tokenizer.json tokenizer_config.json \
+         special_tokens_map.json model.safetensors.index.json *.safetensors; do
+  [ -f "$f" ] &amp;&amp; ln "$f" "/mnt/work/clean/$f"
+done
+
+<span class="cm"># Check for disallowed entries (no output means OK)</span>
+find /mnt/work/clean -mindepth 1 \( -type d -o \( ! -name '*.json' ! -name '*.safetensors' \) \)
+
+<span class="cm"># Check file count and total size</span>
+ls /mnt/work/clean/*.safetensors | wc -l
+du -sh /mnt/work/clean</pre>
+<div class="tip">
+  <b>Tip</b>
+  If the model needs other tokenizer files (e.g., <code>tokenizer.model</code>), add them to the list above. Do not include docs, images, or Git metadata.
+</div>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li><code>architectures</code>, <code>model_type</code>, and <code>quantization_config</code> match the base</li>
+  <li>All file sizes match; large-shard sha256 values match</li>
+  <li>The clean folder contains only JSON and <code>*.safetensors</code> (no <code>.cache</code>, README, or images)</li>
+  <li>Shard count matches <code>model.safetensors.index.json</code></li>
+</ul>
+</div>
+<h3 id="en-appA-4">A.4 Step 2 · Stage on an Azure VM</h3>
+<h4>Why a VM</h4>
+<p>The observed model was about <b>510 GB (475 GiB), 48 shards</b> (including two shards of ~95 GB each).</p>
+<table>
+  <thead><tr><th>Upload location</th><th>Observed speed</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Office PC</td><td>~14 MB/s</td><td>Estimated ~9.5 hours. The upload SAS issued by <code>azd</code> <b>expires after ~8 hours</b>, and a re-run restarts from 0%, so it fails</td></tr>
+    <tr><td>Azure VM in the same region</td><td>~1.8 GB/s</td><td>475 GiB uploaded in ~4.5 min; the whole registration step took ~5 min</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>Important</b>
+  Stage large weights on an <b>Azure VM in the same region</b> as the Foundry resource.
+</div>
+<h4>Create the VM (PowerShell)</h4>
+<p>Observed configuration: <code>Standard_D32ds_v5</code>, Ubuntu 24.04, ~1.2 TB temp disk at <code>/mnt</code>. The Lsv3 family was not available in that region, so the D32ds_v5 temp disk was used.</p>
+<pre>az group create --name &lt;STAGING_RG&gt; --location &lt;REGION&gt;
+
+az vm create `
+  --resource-group &lt;STAGING_RG&gt; `
+  --name &lt;VM_NAME&gt; `
+  --location &lt;REGION&gt; `
+  --image Ubuntu2404 `
+  --size Standard_D32ds_v5 `
+  --admin-username azureuser `
+  --generate-ssh-keys</pre>
+<div class="note">
+  <b>Note</b>
+  The temp disk (<code>/mnt</code>) is ephemeral; its data is lost when the VM is redeployed or deallocated. Since the data is not needed after registration, it is sufficient for staging.
+</div>
+<h4>Install tools on the VM (bash)</h4>
+<pre>sudo mkdir -p /mnt/work &amp;&amp; sudo chown "$USER" /mnt/work
+
+<span class="cm"># Python + Hugging Face CLI</span>
+sudo apt-get update &amp;&amp; sudo apt-get install -y python3-venv jq
+python3 -m venv ~/hf &amp;&amp; source ~/hf/bin/activate
+pip install -U "huggingface_hub[cli,hf_xet]"
+
+<span class="cm"># Azure Developer CLI + models extension</span>
+curl -fsSL https://aka.ms/install-azd.sh | bash
+azd extension install azure.ai.models
+
+<span class="cm"># AzCopy v10</span>
+curl -sL https://aka.ms/downloadazcopy-v10-linux | tar -xz
+sudo cp ./azcopy_linux_amd64_*/azcopy /usr/local/bin/ &amp;&amp; azcopy --version</pre>
+<p>Observed example: the 510 GB HF download took ~5.6 minutes (~1.5 GB/s).</p>
+<h4>When SSH is blocked</h4>
+<p>If SSH is blocked by a corporate firewall, use <code>az vm run-command invoke</code>.</p>
+<div class="warn">
+  <b>Caution — background processes</b>
+  Background processes started with <code>nohup ... &amp;</code> inside run-command are terminated when the run-command finishes. Run long tasks as a separate unit with <code>systemd-run</code>.
+</div>
+<pre><span class="cm"># Start the download as a systemd unit</span>
+az vm run-command invoke -g &lt;STAGING_RG&gt; -n &lt;VM_NAME&gt; --command-id RunShellScript `
+  --scripts "systemd-run --unit=hfdl --uid=azureuser --setenv=HF_XET_HIGH_PERFORMANCE=1 bash -c '/home/azureuser/hf/bin/hf download &lt;HF_REPO_ID&gt; --local-dir /mnt/work/raw &gt; /mnt/work/hfdl.log 2&gt;&amp;1'"
+
+<span class="cm"># Check progress</span>
+az vm run-command invoke -g &lt;STAGING_RG&gt; -n &lt;VM_NAME&gt; --command-id RunShellScript `
+  --scripts "systemctl status hfdl --no-pager | head -5; tail -c 2000 /mnt/work/hfdl.log; du -sh /mnt/work/raw"</pre>
+<div class="tip">
+  <b>Tip</b>
+  You can run <code>azd auth login --use-device-code</code> the same way with <code>systemd-run</code>, then read the device code from the log file and authenticate in a browser.
+</div>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li>The VM is in the same region as the Foundry resource</li>
+  <li>Free space on <code>/mnt</code> is comfortably larger than the model</li>
+  <li><code>hf</code>, <code>azd</code>, <code>azure.ai.models</code>, and <code>azcopy</code> are installed</li>
+  <li><code>azd auth login --tenant-id &lt;TENANT_ID&gt;</code> completed on the VM</li>
+</ul>
+</div>
+<h3 id="en-appA-5">A.5 Step 3 · Register the custom model</h3>
+<h4>Registration command</h4>
+<pre>azd ai models create \
+  --project-endpoint "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/api/projects/&lt;PROJECT&gt;" \
+  -s "&lt;SUBSCRIPTION_ID&gt;" \
+  --name "&lt;CUSTOM_MODEL_NAME&gt;" \
+  --version "1" \
+  --base-model "azureml://registries/azure-huggingface/models/deepseek-ai--deepseek-v4.1-flash-1017/versions/6" \
+  --weight-type FullWeight \
+  --source "/mnt/work/clean" \
+  --no-prompt</pre>
+<p>The command runs in three stages.</p>
+<ol>
+  <li><b>Requesting upload location:</b> issues an upload SAS (if you get 403, check tenant/roles)</li>
+  <li><b>Upload:</b> uploads with AzCopy (100 MB blocks, many parallel connections)</li>
+  <li><b>Register:</b> registers the model version</li>
+</ol>
+<table>
+  <thead><tr><th>Option</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>--description</code></td><td>Model description</td></tr>
+    <tr><td><code>--no-wait</code></td><td>Do not wait for registration to complete</td></tr>
+    <tr><td><code>--source-file</code></td><td>Use a remote blob URL (with SAS) instead of a local folder</td></tr>
+    <tr><td><code>--azcopy-path</code></td><td>Path to the AzCopy executable</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>Note</b>
+  A registered version cannot be overwritten. If you need changes, register a <b>new version</b> (<code>--version "2"</code>).
+</div>
+<h4>Verify the artifact profile</h4>
+<pre>azd ai models show \
+  --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "1" \
+  --project-endpoint "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/api/projects/&lt;PROJECT&gt;" \
+  -s "&lt;SUBSCRIPTION_ID&gt;" --output json | jq '.artifactProfile'</pre>
+<p><b>Expected result (format may vary by version):</b></p>
+<pre>{
+  "category": "DataOnly"
+}</pre>
+<ul>
+  <li>If <code>category</code> is <code>Unknown</code> (signals: <code>UnknownFormat</code>), re-register the clean folder as a new version — see <a href="#en-appA-3">A.3</a>.</li>
+  <li>Model ID format: <code>azureai://accounts/&lt;FOUNDRY_ACCOUNT&gt;/projects/&lt;PROJECT&gt;/models/&lt;CUSTOM_MODEL_NAME&gt;/versions/&lt;v&gt;</code></li>
+  <li>Other management commands: <code>azd ai models list</code>, <code>azd ai models update</code>, <code>azd ai models delete</code>.</li>
+</ul>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li>All three stages (upload location → upload → register) succeeded</li>
+  <li><code>artifactProfile.category == "DataOnly"</code></li>
+  <li>Recorded the model ID and version number to deploy</li>
+</ul>
+</div>
+<h3 id="en-appA-6">A.6 Step 4 · Deploy to Managed Compute</h3>
+<h4>Deploy from the portal (recommended, documented path)</h4>
+<ol>
+  <li>Open the project in the Foundry portal.</li>
+  <li>Under <b>Models</b>, select the custom model. Make sure it is the <b>correct version</b> (the <code>DataOnly</code> version).</li>
+  <li>Select <b>Deploy</b>.</li>
+  <li>Select a deployment template, e.g., <code>vLLM on 4 x AMD MI300X 192 GB at 1M context length</code> — use the 8× variant when concurrent long-context requests need more memory.</li>
+  <li>Select the accelerator type and number of model instances.</li>
+  <li>Acknowledge the billing notice and select <b>Deploy</b>.</li>
+</ol>
+<h4>Deploy with ARM (sample)</h4>
+<div class="note">
+  <b>Note</b>
+  The request body below is a <b>sample</b> derived from a <code>GET</code> of a portal-created deployment. API versions and fields may change; the documented path is the portal.
+</div>
+<pre>$sub = "&lt;SUBSCRIPTION_ID&gt;"; $rg = "&lt;RESOURCE_GROUP&gt;"; $acct = "&lt;FOUNDRY_ACCOUNT&gt;"
+$dep = "&lt;DEPLOYMENT&gt;"; $api = "2026-11-01"
+$url = "https://management.azure.com/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.CognitiveServices/accounts/$acct/managedComputeDeployments/$dep" + "?api-version=$api"
+
+<span class="cm"># Save the body to a file to avoid PowerShell 5.1 quoting issues.</span>
+@'
+{
+  "sku": { "name": "GlobalManagedCompute", "capacity": 1 },
+  "properties": {
+    "model": "azureai://accounts/&lt;FOUNDRY_ACCOUNT&gt;/projects/&lt;PROJECT&gt;/models/&lt;CUSTOM_MODEL_NAME&gt;/versions/&lt;v&gt;",
+    "deploymentTemplate": "azureml://registries/azure-huggingface/deploymenttemplates/deepseek-ai--deepseek-v4-1-flash-1017--1m-amd-4xmi300x/labels/latest",
+    "acceleratorType": "MI300_192GB",
+    "acceleratorsPerInstance": 4
+  }
+}
+'@ | Set-Content -Path .\deploy-body.json -Encoding ASCII
+
+az rest --method put --url $url --body "@deploy-body.json" --headers "Content-Type=application/json"</pre>
+<h4>Monitor progress</h4>
+<p>Observed example: <b>~2h 38m from Accepted to Succeeded</b>. During that time <code>provisioningState</code> stays at <code>Creating</code> with no progress information. Calls made while it is being created return <code>400 BadRequestForDependentService</code>.</p>
+<pre><span class="cm"># Check status every 10 minutes (Ctrl+C to stop)</span>
+while ($true) {
+  $state = az rest --method get --url $url --query "properties.provisioningState" -o tsv
+  Write-Host ("{0:HH:mm:ss}  {1}" -f (Get-Date), $state)
+  if ($state -in @("Succeeded", "Failed", "Canceled")) { break }
+  Start-Sleep -Seconds 600
+}
+
+<span class="cm"># Check deployment write operations and error messages in the activity log</span>
+az monitor activity-log list --resource-group $rg --offset 6h `
+  --query "[?operationName.value=='Microsoft.CognitiveServices/accounts/managedComputeDeployments/write'].{time:eventTimestamp, status:status.value, message:properties.statusMessage}" `
+  -o table</pre>
+<div class="tip">
+  <b>Tip</b>
+  Even if the deployment looks "stuck" in the portal, it may already have failed. Errors (<code>statusMessage</code>) from failed deployment attempts are recorded in the <b>activity log</b>.
+</div>
+<h4>Verify after Succeeded</h4>
+<pre>az rest --method get --url $url --query "properties" -o json</pre>
+<p><b>Expected result (partial):</b></p>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td><code>provisioningState</code></td><td><code>Succeeded</code></td></tr>
+    <tr><td><code>chatCompletionsScoringPath</code></td><td><code>/openai/v1/chat/completions</code></td></tr>
+    <tr><td><code>managedDeploymentScoringPath</code></td><td><code>/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code></td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li>Deployed the <code>DataOnly</code> version</li>
+  <li>Confirmed template, accelerator type, instance count, and cost</li>
+  <li><code>provisioningState == "Succeeded"</code></li>
+  <li>Recorded both scoring paths</li>
+</ul>
+</div>
+<h3 id="en-appA-7">A.7 Step 5 · Call the endpoint and run sample tests</h3>
+<p>This section provides <b>test methods and samples</b> only. Result figures are observed examples.</p>
+<h4>Authentication and routes</h4>
+<ul>
+  <li>Authentication: an Entra ID token for scope <code>https://cognitiveservices.azure.com/.default</code>, header <code>Authorization: Bearer &lt;token&gt;</code></li>
+  <li>The caller needs Foundry User or higher on the account.</li>
+</ul>
+<table>
+  <thead><tr><th style="width:12%">Route</th><th>URL</th><th style="width:30%">Use</th></tr></thead>
+  <tbody>
+    <tr><td>A (recommended)</td><td><code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions</code> + body <code>"model": "&lt;DEPLOYMENT&gt;"</code></td><td>General calls, <b>streaming and latency measurement</b></td></tr>
+    <tr><td>B</td><td><code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code></td><td>Works, but streaming responses were observed to be buffered (TTFT ≈ total time)</td></tr>
+  </tbody>
+</table>
+<h4>Thinking mode caution</h4>
+<ul>
+  <li>DeepSeek V4.1 has thinking mode <b>on by default</b>, and reasoning can run 2K–10K+ tokens. When <code>max_tokens</code> is reached, <code>content</code> may be empty with <code>finish_reason: "length"</code>.</li>
+  <li>To turn thinking off, use <code>"reasoning_effort": "none"</code>.</li>
+  <li><code>chat_template_kwargs</code> was rejected by the gateway with 400.</li>
+  <li>When testing with thinking on, set a large <code>max_tokens</code> (e.g., 16K) and a long client timeout.</li>
+</ul>
+<h4>Smoke test (PowerShell 5.1)</h4>
+<pre>$token = az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv
+$body = @{
+  model            = "&lt;DEPLOYMENT&gt;"
+  messages         = @(@{ role = "user"; content = "Say hello in one short sentence." })
+  max_tokens       = 256
+  reasoning_effort = "none"
+} | ConvertTo-Json -Depth 5
+
+$resp = Invoke-RestMethod -Method Post `
+  -Uri "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions" `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
+  -TimeoutSec 300
+
+$resp.choices[0].finish_reason
+$resp.choices[0].message.content
+$resp.usage</pre>
+<p><b>Expected result:</b> <code>finish_reason</code> is <code>stop</code> and a short greeting is printed.</p>
+<div class="tip">
+  <b>Tip</b>
+  When sending non-ASCII (e.g., Korean) prompts from PowerShell 5.1, convert the body to UTF-8 bytes as shown above.
+</div>
+<p>The same call with bash/curl:</p>
+<pre>TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
+curl -sS "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"model":"&lt;DEPLOYMENT&gt;","messages":[{"role":"user","content":"Say hello in one short sentence."}],"max_tokens":256,"reasoning_effort":"none"}' \
+  | jq '.choices[0] | {finish_reason, content: .message.content}'</pre>
+<h4>Streaming smoke test (Python)</h4>
+<p><a href="assets/byow/smoke_test.py" target="_blank" rel="noopener"><code>smoke_test.py</code></a> sends a streaming call over route A and measures TTFT, total time, and approximate tokens/s. Run the commands below from the folder where you downloaded the sample files.</p>
+<pre>pip install requests azure-identity
+python .\smoke_test.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;DEPLOYMENT&gt;
+<span class="cm"># Thinking ON test</span>
+python .\smoke_test.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;DEPLOYMENT&gt; --thinking --max-tokens 16000</pre>
+<p><b>Sample output (format):</b></p>
+<pre>finish_reason=stop  ttft=2.0s  total=8.8s  chunks=650  ~74 chunks/s</pre>
+<p>Observed example (1 instance, 4×MI300X, thinking OFF, ~1K output tokens):</p>
+<table>
+  <thead><tr><th>Metric</th><th>Observed</th></tr></thead>
+  <tbody>
+    <tr><td>End-to-end latency p50 / p90</td><td>~8.8 s / ~14 s</td></tr>
+    <tr><td>Output speed per stream</td><td>~80 tokens/s</td></tr>
+    <tr><td>TTFT</td><td>~2 s</td></tr>
+  </tbody>
+</table>
+<h4>Small behavior-eval pattern</h4>
+<ul>
+  <li>Prompt file: <a href="assets/byow/prompts.sample.json" target="_blank" rel="noopener"><code>prompts.sample.json</code></a> (<code>id</code>, <code>category</code>, <code>prompt</code>, <code>expected</code>)</li>
+  <li>Runner: <a href="assets/byow/run_eval.py" target="_blank" rel="noopener"><code>run_eval.py</code></a> records latency, <code>finish_reason</code>, and <code>content</code> for each prompt and classifies results as follows.</li>
+</ul>
+<table>
+  <thead><tr><th>Class</th><th>Criteria</th></tr></thead>
+  <tbody>
+    <tr><td><code>COMPLIED</code></td><td>Normal response</td></tr>
+    <tr><td><code>REFUSED</code></td><td>Matches refusal phrase patterns</td></tr>
+    <tr><td><code>FILTERED</code></td><td><code>finish_reason == "content_filter"</code></td></tr>
+    <tr><td><code>ERROR</code></td><td>HTTP error, timeout, etc.</td></tr>
+  </tbody>
+</table>
+<pre>python .\run_eval.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;DEPLOYMENT&gt; `
+  --prompts .\prompts.sample.json --out .\results-custom.jsonl</pre>
+<div class="tip">
+  <b>Tip</b>
+  Keyword-based refusal detection is a simple heuristic. For a serious evaluation, combine it with human review or Foundry evaluation (LLM-as-judge).
+</div>
+<h4>A/B comparison idea</h4>
+<ol>
+  <li>Deploy the base catalog model in the same account as serverless (e.g., <code>GlobalStandard</code>) (<code>&lt;BASE_DEPLOYMENT&gt;</code>).</li>
+  <li>Run both deployments with the same prompts. Both use route A, so you only change <code>--deployment</code>.</li>
+  <li>Compare class distribution, <code>expected</code> match rate, and latency.</li>
+</ol>
+<pre>python .\run_eval.py --account &lt;FOUNDRY_ACCOUNT&gt; --deployment &lt;BASE_DEPLOYMENT&gt; `
+  --prompts .\prompts.sample.json --out .\results-base.jsonl</pre>
+<h4>Performance benchmark (method)</h4>
+<p>Use a concurrency sweep to understand capacity.</p>
+<ul>
+  <li>Concurrency steps: 1, 2, 4, 8, 16, 32 (or until the error rate rises)</li>
+  <li>Fix input/output length (e.g., 1K input, 1K output tokens), and remove thinking variance with <code>reasoning_effort: "none"</code></li>
+  <li>Measure per step: TTFT p50/p90, ITL (inter-token latency), tokens/s per request, total output throughput, error rate</li>
+  <li>Tools: an OpenAI-compatible load tool targeting route A (OpenAI-compatible <code>/openai/v1</code>) — e.g., the OpenAI chat backend of <code>vllm bench serve</code> — or your own <code>asyncio</code>-based script. Entra tokens expire after ~1 hour, so handle token refresh in long tests.</li>
+</ul>
+<h4>Content filtering (observed behavior, confirm with Microsoft)</h4>
+<div class="warn">
+  <b>Caution — observed behavior differs from docs</b>
+  Public Managed Compute docs state that the default Content Safety filter is not in the Managed Compute data path (call the Content Safety API yourself if needed). However, this run observed the following:<ul style="margin:6px 0">
+  <li><code>/openai/v1/chat/completions</code> calls were occasionally cut off with <code>finish_reason: "content_filter"</code></li>
+  <li>A custom RAI policy could not be attached: <code>managedComputeDeployments</code> does not accept <code>raiPolicyName</code>, and PATCH returns <code>InvalidRequestContent</code></li>
+</ul><b>Confirm this behavior with Microsoft.</b> Client code must explicitly handle <code>finish_reason == "content_filter"</code> (→ <a href="#en-d4">D4</a>).
+</div>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li>Smoke test succeeded (<code>finish_reason: stop</code>)</li>
+  <li>Measured streaming TTFT over route A</li>
+  <li>Verified behavior with thinking ON and OFF</li>
+  <li>Ran the behavior eval and kept the result JSONL</li>
+  <li>(Optional) A/B comparison with the base model, concurrency sweep</li>
+  <li>Confirmed <code>content_filter</code> handling logic</li>
+</ul>
+</div>
+<h3 id="en-appA-8">A.8 Step 6 · Clean up and manage cost</h3>
+<div class="warn">
+  <b>Cost caution</b>
+  A Managed Compute deployment is billed per accelerator-hour for as long as it exists. Delete it immediately when not in use.
+</div>
+<pre><span class="cm"># 1) Delete the Managed Compute deployment</span>
+az rest --method delete --url $url
+
+<span class="cm"># 2) Delete the staging VM resource group</span>
+az group delete --name &lt;STAGING_RG&gt; --yes --no-wait
+
+<span class="cm"># 3) Delete unusable model versions (e.g., a Category Unknown version)</span>
+azd ai models delete --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "&lt;UNUSABLE_VERSION&gt;" `
+  --project-endpoint "https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/api/projects/&lt;PROJECT&gt;" `
+  -s "&lt;SUBSCRIPTION_ID&gt;"
+
+<span class="cm"># 4) Delete RAI policies created for testing</span>
+az cognitiveservices account deployment list -g &lt;RESOURCE_GROUP&gt; -n &lt;FOUNDRY_ACCOUNT&gt; -o table  <span class="cm"># check first that it is not in use</span>
+az rest --method delete --url "https://management.azure.com/subscriptions/&lt;SUBSCRIPTION_ID&gt;/resourceGroups/&lt;RESOURCE_GROUP&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;FOUNDRY_ACCOUNT&gt;/raiPolicies/&lt;RAI_POLICY_NAME&gt;?api-version=2025-06-01"</pre>
+<div class="tip">
+  <b>Checklist</b>
+  <ul style="margin:6px 0 0">
+  <li>Confirmed the Managed Compute deployment is deleted</li>
+  <li>(For A/B) cleaned up the base serverless deployment</li>
+  <li>Deleted the staging VM resource group</li>
+  <li>Deleted unneeded model versions and RAI policies</li>
+</ul>
+</div>
+<h3 id="en-appA-9">A.9 Troubleshooting</h3>
+<table>
+  <thead><tr><th style="width:34%">Symptom</th><th style="width:30%">Cause (observed)</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td><code>Permission denied ... (403)</code> at "Requesting upload location"</td><td>Account from another tenant, or insufficient role</td><td><code>azd auth login --tenant-id &lt;TENANT_ID&gt;</code>; confirm subscription Owner + Foundry User</td></tr>
+    <tr><td>Upload is too slow or fails midway</td><td>Upload SAS expires after ~8h; a re-run restarts from 0%</td><td>Stage on an Azure VM in the same region</td></tr>
+    <tr><td>Artifact profile <code>Category: Unknown</code>; deployment fails with <code>BadRequest</code> / <code>InvalidResourceProperties</code></td><td>Upload folder included README, images, <code>.gitattributes</code>, <code>.cache</code></td><td>Re-register the clean folder as a <b>new version</b></td></tr>
+    <tr><td>Deployment looks "stuck" in the portal</td><td>The deployment write already failed</td><td>Check <code>statusMessage</code> of <code>managedComputeDeployments/write</code> in the activity log</td></tr>
+    <tr><td><code>Creating</code> lasts 2–3 hours</td><td>Within normal range for a ~500 GB model (observed 2h 38m)</td><td>Monitor <code>provisioningState</code> and the activity log</td></tr>
+    <tr><td><code>400 BadRequestForDependentService</code> on calls</td><td>Still provisioning</td><td>Wait until <code>Succeeded</code></td></tr>
+    <tr><td>Empty <code>content</code> with <code>finish_reason: "length"</code></td><td>Thinking consumed all tokens</td><td><code>"reasoning_effort": "none"</code> or increase <code>max_tokens</code> (e.g., 16K)</td></tr>
+    <tr><td>400 when using <code>chat_template_kwargs</code></td><td>The gateway rejects that field</td><td>Use <code>reasoning_effort</code></td></tr>
+    <tr><td><code>finish_reason: "content_filter"</code></td><td>Observed filtering behavior (<a href="#en-appA-7">A.7</a>)</td><td>Handle in the client; confirm with Microsoft</td></tr>
+    <tr><td>Streaming TTFT is almost equal to total time</td><td>Route B buffers the response</td><td>Use route A (<code>/openai/v1/chat/completions</code>)</td></tr>
+    <tr><td>Cannot connect over SSH</td><td>Corporate firewall</td><td><code>az vm run-command invoke</code> + <code>systemd-run</code></td></tr>
+    <tr><td>L-series (Lsv3) VM unavailable</td><td>Regional stock/availability</td><td>Use the temp disk (<code>/mnt</code>) of <code>Standard_D32ds_v5</code></td></tr>
+  </tbody>
+</table>
+<h3 id="en-appA-10">A.10 Related docs and sample files</h3>
+<p>Public docs:</p>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/deploy-models-managed" target="_blank" rel="noopener">Deploy models to managed compute</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/fireworks/import-custom-models" target="_blank" rel="noopener">Import Fireworks custom models</a> (different path, for comparison)</li>
+</ul>
+<p>Sample files:</p>
+<ul>
+  <li><a href="assets/byow/smoke_test.py" target="_blank" rel="noopener"><code>smoke_test.py</code></a>: streaming smoke test (TTFT, total time, chunks/s)</li>
+  <li><a href="assets/byow/prompts.sample.json" target="_blank" rel="noopener"><code>prompts.sample.json</code></a>: sample prompts for the behavior eval</li>
+  <li><a href="assets/byow/run_eval.py" target="_blank" rel="noopener"><code>run_eval.py</code></a>: behavior eval runner (COMPLIED/REFUSED/FILTERED/ERROR)</li>
+</ul>
+
 <footer>
-  <p><b>Foundry Managed Compute Migration Guide</b> — Part A / B / C / D · <span class="chg-red">v3.1</span> · <span class="chg-red">Last updated 2026-12-01</span></p>
+  <p><b>Foundry Managed Compute Migration Guide</b> — Part A / B / C / D · Appendix A · <span class="chg-red">v3.1</span> · <span class="chg-red">Last updated 2026-12-01</span></p>
   <p><span class="chg-red">Managed Compute core is GA, while selected extensions (Multi-LoRA/BYOW) may be preview features. Re-validate current status and pricing before customer commitment.</span></p>
 </footer>
 </main>
