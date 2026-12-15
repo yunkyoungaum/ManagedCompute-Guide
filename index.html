@@ -1352,8 +1352,12 @@ az monitor activity-log list -g &lt;RG&gt; --offset 6h `
 <h3 id="appA-6">A.6 호출 · 테스트</h3>
 <ul>
   <li><b>인증:</b> Entra ID 토큰(scope <code>https://cognitiveservices.azure.com/.default</code>), 호출자는 Foundry User 이상</li>
-  <li><b>Route A (권장):</b> <code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions</code> + body <code>"model": "&lt;DEPLOYMENT&gt;"</code></li>
-  <li><b>Route B:</b> <code>/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code> — 동작함. 첫 테스트에서는 streaming이 버퍼링되었으나(TTFT ≈ 전체 시간) 재테스트에서는 TTFT 약 2초로 Route A와 비슷했음</li>
+  <li><b>호출 경로 — 두 방식 모두 사용 가능</b> (streaming 포함, 동작 동일)
+    <ul style="margin:4px 0 0">
+      <li><b>Route A:</b> <code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions</code> + body <code>"model": "&lt;DEPLOYMENT&gt;"</code></li>
+      <li><b>Route B:</b> <code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code></li>
+    </ul>
+  </li>
   <li><b>Thinking 기본 ON:</b> 추론이 2K–10K+ token까지 길어져 <code>content</code>가 빈 채 <code>finish_reason: "length"</code>가 될 수 있습니다. 끄려면 <code>"reasoning_effort": "none"</code>(<code>chat_template_kwargs</code>는 gateway가 400으로 거부), 켤 때는 <code>max_tokens</code> 16K 이상과 긴 timeout을 사용합니다.</li>
 </ul>
 <pre>TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
@@ -1387,7 +1391,6 @@ azd ai models delete --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "&lt;UNUSABLE_
     <tr><td>Portal에서 배포가 진행되지 않음</td><td>write가 이미 실패 → activity log <code>statusMessage</code> 확인</td></tr>
     <tr><td>호출 시 <code>400 BadRequestForDependentService</code></td><td>프로비저닝 중 → <code>Succeeded</code>까지 대기</td></tr>
     <tr><td>빈 <code>content</code> + <code>finish_reason: "length"</code></td><td>Thinking이 token 소진 → <code>reasoning_effort: "none"</code> 또는 <code>max_tokens</code> 증가</td></tr>
-    <tr><td>Streaming TTFT ≈ 전체 시간</td><td>Route B가 버퍼링될 수 있음 → Route A 사용</td></tr>
     <tr><td>HTTP 200인데 <code>finish_reason: "content_filter"</code>로 끊김</td><td>폭력 점수 출력 필터(두 route 공통, 변경 불가) → client에서 처리, Microsoft에 확인</td></tr>
   </tbody>
 </table>
@@ -2452,8 +2455,12 @@ az monitor activity-log list -g &lt;RG&gt; --offset 6h `
 <h3 id="en-appA-6">A.6 Call · test</h3>
 <ul>
   <li><b>Auth:</b> Entra ID token (scope <code>https://cognitiveservices.azure.com/.default</code>); caller needs Foundry User or higher</li>
-  <li><b>Route A (recommended):</b> <code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions</code> + body <code>"model": "&lt;DEPLOYMENT&gt;"</code></li>
-  <li><b>Route B:</b> <code>/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code> — works. Streaming was buffered in the first test (TTFT ≈ total time), but a retest showed TTFT ~2 s, similar to Route A</li>
+  <li><b>Call routes — both work</b> (including streaming, same behavior)
+    <ul style="margin:4px 0 0">
+      <li><b>Route A:</b> <code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/openai/v1/chat/completions</code> + body <code>"model": "&lt;DEPLOYMENT&gt;"</code></li>
+      <li><b>Route B:</b> <code>https://&lt;FOUNDRY_ACCOUNT&gt;.services.ai.azure.com/managed-deployments/&lt;DEPLOYMENT&gt;/v1/chat/completions</code></li>
+    </ul>
+  </li>
   <li><b>Thinking is ON by default:</b> reasoning can reach 2K–10K+ tokens, returning empty <code>content</code> with <code>finish_reason: "length"</code>. Turn it off with <code>"reasoning_effort": "none"</code> (<code>chat_template_kwargs</code> is rejected with 400 by the gateway); when on, use <code>max_tokens</code> ≥ 16K and a long timeout.</li>
 </ul>
 <pre>TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
@@ -2487,7 +2494,6 @@ azd ai models delete --name "&lt;CUSTOM_MODEL_NAME&gt;" --version "&lt;UNUSABLE_
     <tr><td>Portal deployment never progresses</td><td>Write already failed → check activity log <code>statusMessage</code></td></tr>
     <tr><td><code>400 BadRequestForDependentService</code> on call</td><td>Still provisioning → wait for <code>Succeeded</code></td></tr>
     <tr><td>Empty <code>content</code> + <code>finish_reason: "length"</code></td><td>Thinking used all tokens → <code>reasoning_effort: "none"</code> or raise <code>max_tokens</code></td></tr>
-    <tr><td>Streaming TTFT ≈ total time</td><td>Route B may buffer → use Route A</td></tr>
     <tr><td>HTTP 200 but cut with <code>finish_reason: "content_filter"</code></td><td>Violence-score output filter (both routes, not configurable) → handle in the client, confirm with Microsoft</td></tr>
   </tbody>
 </table>
